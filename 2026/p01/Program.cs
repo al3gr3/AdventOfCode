@@ -9,7 +9,6 @@ foreach (var number in numbers)
     else
         dict[number] = 1;
 }
-var pairs = dict.OrderByDescending(x => x.Value).Take(3);
-//var pairs = dict.OrderBy(x => x.Value).Take(3);
-var result = pairs.Aggregate(1, (s, n) => s * n.Key);
-Console.WriteLine(result);
+var pairs = dict.OrderByDescending(x => x.Value);
+Console.WriteLine(pairs.Take(3).Aggregate(1, (s, n) => s * n.Key));
+Console.WriteLine(pairs.Reverse().Take(3).Aggregate(1, (s, n) => s * n.Key));
