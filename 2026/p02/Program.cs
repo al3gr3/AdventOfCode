@@ -5,12 +5,10 @@ var line = File.ReadAllText("TextFile1.txt");
 
 Console.WriteLine(PathLength(line));
 
-var chars = line.CountBy(x => x).ToDictionary();
 var sortOrder = string.Concat(SEQ2.Reverse().Skip(SEQ.Length - 1).Take(SEQ.Length));
-var longest = string.Concat(sortOrder.Select(ch => new string(ch, chars.GetOrDefault(ch))));
-Console.WriteLine(PathLength(longest));
+Console.WriteLine(PathLength(line.OrderBy(sortOrder.IndexOf)));
 
-static int PathLength(string line)
+static int PathLength(IEnumerable<char> line)
 {
     var pos = 0;
     var result = 0;
