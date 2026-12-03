@@ -18,17 +18,15 @@ int Second()
                         if (lines[y1][x1] == '#') // rightmost
                         {
                             if (y1 + (x1 - x) >= dim)
-                                goto nextTop;
+                                break;
                             if (x - (y1 - y) < 0)
-                                goto nextRow;
+                                break;
                             
                             if (lines[y1 + (x1 - x)][x1 - (y1 - y)] == '#' // bottom
                                 && lines[y + (x1 - x)][x - (y1 - y)] == '#') // leftmost
                                 res++;
                         }
-                    nextRow:;
                 }
-                nextTop:;
             }
 
     return res + First();
