@@ -14,3 +14,9 @@ public static class DictionaryExtensions
     public static TValue GetOrDefault<TKey, TValue>(this IReadOnlyDictionary<TKey, TValue> dict, TKey key, TValue defaultValue)
         => dict.TryGetValue(key, out var value) ? value : defaultValue;
 }
+
+public class Point
+{
+    public int X;
+    public int Y;
+}
