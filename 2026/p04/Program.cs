@@ -6,14 +6,14 @@ string FindShortestInstruction(string line)
 {
     for (var len = 1; len <= line.Length; len++)
     {
-        var splits = line.Chunk(len).ToArray();
+        var splits = line.Chunk(len).Select(chars => new string(chars)).ToArray();
+        splits[^1] = splits[^1].PadRight(len, '?');
         var res = "";
         for (var i = 0; i < len; i++)
         {
-            var letters = splits.Select(s => i < s.Length ? s[i] : '?').Where(c => c != '?').Distinct().ToArray();
+            var letters = splits.Select(s => s[i]).Where(c => c != '?').Distinct().ToArray();
             if (letters.Length > 1)
-                // this length is bad, have to try next one
-                break;
+                break; // this length is bad, have to try next one
             res += letters.Length == 1 ? letters[0] : '?';
         }
         if (res.Length == len)
