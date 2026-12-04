@@ -1,5 +1,6 @@
 ﻿var lines = File.ReadAllLines("TextFile1.txt");
 Console.WriteLine(lines.Select(x => FindShortestInstruction(x)).Sum(x => x.Length));
+Console.WriteLine(FindShortestInstruction(string.Concat(lines)).Length);
     
     
 string FindShortestInstruction(string line)
