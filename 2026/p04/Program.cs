@@ -10,14 +10,11 @@ string FindShortestInstruction(string line)
         var res = "";
         for (var i = 0; i < len; i++)
         {
-            var chars = splits.Select(split => split[i]).Distinct().Order().ToArray();
-            if (chars.Length == 1)
-                res += chars[0];
-            else if (chars.Length == 2 && chars.Contains('?'))
-                res += chars[1];
-            else
+            var letters = splits.Select(split => split[i]).Where(c => c != '?').Distinct().ToArray();
+            if (letters.Length > 1)
                 // this length is bad, have to try next one
                 break;
+            res += letters.Length == 1 ? letters[0] : '?';
         }
         if (res.Length == len)
             return res;        
