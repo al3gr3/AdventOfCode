@@ -2,7 +2,6 @@
 Console.WriteLine(lines.Select(x => FindShortestInstruction(x)).Sum(x => x.Length));
 Console.WriteLine(FindShortestInstruction(string.Concat(lines)).Length);
     
-    
 string FindShortestInstruction(string line)
 {
     for (var len = 1; len <= line.Length; len++)
@@ -18,29 +17,23 @@ string FindShortestInstruction(string line)
                 res += chars[1];
             else
                 // this length is bad, have to try next one
-                goto nextLength;
+                break;
         }
-
-        return res;
-        nextLength:;
+        if (res.Length == len)
+            return res;        
     }
-    throw new Exception();
+    throw new Exception("len = line.Length should always yield result");
 }
 
 List<string> Split(string line, int len)
 {
     var result = new List<string>();
     var pos = 0;
-    while (pos < line.Length)
+    var lineLength = line.Length;
+    line += new string('?', lineLength);
+    while (pos < lineLength)
     {
-        if (pos + len > line.Length)
-        {
-            var last = line.Substring(pos);
-            last += new string('?', pos + len - line.Length);
-            result.Add(last);
-        }
-        else
-            result.Add(line.Substring(pos, len));
+        result.Add(line.Substring(pos, len));
         pos += len;
     }
     return result;
