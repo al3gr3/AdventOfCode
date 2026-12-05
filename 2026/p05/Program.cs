@@ -1,9 +1,28 @@
 ﻿var line = File.ReadAllText("TextFile1.txt");
 var actions = line.Split([' ', '[', ']'], StringSplitOptions.RemoveEmptyEntries).Select(x => ParseAction(x)).ToList();
 var results = new HashSet<int>();
-
 Recurse(0, 1);
 Console.WriteLine(results.Sum());
+
+results.Clear();
+var firstWave = new[] { 0 }.ToHashSet();
+var secondWave = new HashSet<int>();
+while (firstWave.Any())
+{
+    secondWave.Clear();
+    firstWave.ToList().ForEach(x => actions.ForEach(action =>
+    {
+        var next = action(x);
+        if (next < 10000 && !results.Contains(next))
+        {
+            results.Add(next);
+            secondWave.Add(next);
+        }
+    }));
+    firstWave = secondWave.Except(firstWave).ToHashSet();
+}
+Console.WriteLine(results.Sum());
+
 
 void Recurse(int screen, int depth)
 {
