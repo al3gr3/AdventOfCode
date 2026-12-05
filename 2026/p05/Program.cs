@@ -1,21 +1,20 @@
 ﻿var line = File.ReadAllText("TextFile1.txt");
 var actions = line.Split([' ', '[', ']'], StringSplitOptions.RemoveEmptyEntries).Select(x => ParseAction(x)).ToList();
-var results = new HashSet<int>();
-Recurse(0, 1);
-Console.WriteLine(results.Sum());
 
-results.Clear();
-var wave = new[] { 0 }.ToList();
-while (wave.Any())
-    wave = wave.SelectMany(x => actions.Select(a => a(x))).Where(x => x < 10000 && results.Add(x)).ToList();
-Console.WriteLine(results.Sum());
+Console.WriteLine(Reach(3).Sum());
+Console.WriteLine(Reach(int.MaxValue).Sum());
 
-void Recurse(int screen, int depth)
+HashSet<int> Reach(int depth)
 {
-    results.Add(screen);
-    if (depth == 4)
-        return;
-    actions.ForEach(action => Recurse(action(screen), depth + 1));
+    var results = new HashSet<int>();
+    var wave = new[] { 0 }.ToList();
+    while (wave.Any())
+    {
+        if (depth-- == 0)
+            break;
+        wave = wave.SelectMany(x => actions.Select(a => a(x))).Where(x => x < 10000 && results.Add(x)).ToList();
+    }
+    return results;
 }
 
 static Func<int, int> ParseAction(string action) => action switch
