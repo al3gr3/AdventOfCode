@@ -5,22 +5,9 @@ Recurse(0, 1);
 Console.WriteLine(results.Sum());
 
 results.Clear();
-var firstWave = new[] { 0 }.ToHashSet();
-var secondWave = new HashSet<int>();
-while (firstWave.Any())
-{
-    secondWave.Clear();
-    firstWave.ToList().ForEach(x => actions.ForEach(action =>
-    {
-        var next = action(x);
-        if (next < 10000 && !results.Contains(next))
-        {
-            results.Add(next);
-            secondWave.Add(next);
-        }
-    }));
-    firstWave = secondWave.Except(firstWave).ToHashSet();
-}
+var wave = new[] { 0 }.ToList();
+while (wave.Any())
+    wave = wave.SelectMany(x => actions.Select(a => a(x))).Where(x => x < 10000 && results.Add(x)).ToList();
 Console.WriteLine(results.Sum());
 
 
