@@ -10,7 +10,6 @@ while (wave.Any())
     wave = wave.SelectMany(x => actions.Select(a => a(x))).Where(x => x < 10000 && results.Add(x)).ToList();
 Console.WriteLine(results.Sum());
 
-
 void Recurse(int screen, int depth)
 {
     results.Add(screen);
@@ -19,18 +18,12 @@ void Recurse(int screen, int depth)
     actions.ForEach(action => Recurse(action(screen), depth + 1));
 }
 
-Func<int, int> ParseAction(string action)
+static Func<int, int> ParseAction(string action) => action switch
 {
-    if (action.Contains('*')) //[*9]
-        return x => x * int.Parse("" + action[1]);
-    else if (action.Contains('/'))
-        return x => x / int.Parse("" + action[1]); // [/2]
-    else if (action.Contains("->"))
-        return x => int.Parse($"{x}".Replace(action[0], action[3])); // [1->9]
-    else if (action == "oct")
-        return x => int.Parse(Convert.ToString(x, 8));
-    else if (action == "bksp")
-        return x => x / 10;
-    else
-        return x => x * 10 + int.Parse(action); // [9]
-}
+    ['*', ..] => x => x * int.Parse(action[1..]),
+    ['/', ..] => x => x / int.Parse(action[1..]),
+    "oct" => x => int.Parse(Convert.ToString(x, 8)),
+    "bksp" => x => x / 10,
+    _ when action.Split("->") is [var from, var to] => x => int.Parse($"{x}".Replace(from, to)),
+    _ => x => x * 10 + int.Parse(action)
+};
