@@ -24,8 +24,15 @@ var wave = corners;
 var shortestPaths = corners.Select(x => FindShortestPath(x.Key)).ToArray();
 
 var middle = Enumerable.Range(1, dict.Count).First(x => shortestPaths.All(dict => dict[x] == shortestPaths[0][x]));
+var dim = shortestPaths[0].Values.Max() / 2;
 
 Console.WriteLine(middle);
+
+new[] { 1, 2, 3, 2026 }.ToList().ForEach(x =>
+{
+    Console.WriteLine($"{x} - {(shortestPaths[0][x] + shortestPaths[1][x] - dim) / 2}");
+    Console.WriteLine($"{x} - {(shortestPaths[2][x] + shortestPaths[1][x] - dim) / 2}");
+});
 
 Dictionary<int, int> FindShortestPath(int start)
 {
