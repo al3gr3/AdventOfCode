@@ -2,31 +2,25 @@
 var dict = new Dictionary<int, List<int>>();
 foreach (var line in lines)
 {
-    var splits = line.Split(['-', ','], StringSplitOptions.RemoveEmptyEntries).Select(x => int.Parse(x)).ToArray();
-
-    var first = splits.FirstOrDefault();
-    if (dict.ContainsKey(first))
-        dict[first].AddRange(splits.Skip(1));
-    else
-        dict[first] = splits.Skip(1).ToList();
-
-    foreach (var second in splits.Skip(1))
+    var splits = line.Split(['-', ','], StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+    foreach (var b in splits[1..])
     {
-        if (dict.ContainsKey(second))
-            dict[second].Add(first);
-        else
-            dict[second] = new[]{ first }.ToList();
+        Link(splits[0], b);
+        Link(b, splits[0]);
     }
 }
 
+void Link(int a, int b) => (dict.TryGetValue(a, out var l) ? l : dict[a] = []).Add(b);
+
 var corners = dict.Where(x => x.Value.Count == 2).ToList();
-var wave = corners;
 var shortestPaths = corners.Select(x => FindShortestPath(x.Key)).ToArray();
 
-var middle = Enumerable.Range(1, dict.Count).First(x => shortestPaths.All(dict => dict[x] == shortestPaths[0][x]));
+var middle = Enumerable.Range(1, dict.Count).First(x => shortestPaths.All(d => d[x] == shortestPaths[0][x]));
 var dim = shortestPaths[0].Values.Max() / 2;
 
 Console.WriteLine(middle);
+
+corners.ForEach(x => Console.WriteLine($"{x.Key} - {shortestPaths[0][x.Key]}"));
 
 new[] { 1, 2, 3, 2026 }.ToList().ForEach(x =>
 {
@@ -36,29 +30,9 @@ new[] { 1, 2, 3, 2026 }.ToList().ForEach(x =>
 
 Dictionary<int, int> FindShortestPath(int start)
 {
-    var distance = new Dictionary<int, int>();
-    distance[start] = 0;
-    var wave = new List<int>
-    {
-        start
-    };
-    while (wave.Count > 0)
-    {
-        var nextWave = new List<int>();
-        foreach (var first in wave)
-        {
-            foreach (var second in dict[first])
-            {
-                if (!distance.ContainsKey(second))
-                {
-                    distance[second] = distance[first] + 1;
-                    nextWave.Add(second);
-                }
-            }
-        }
-        wave = nextWave;
-    }
+    var distance = new Dictionary<int, int>() { { start, 0 } };
+    var wave = new List<int> { start };
+    while (wave.Any())
+        wave = wave.SelectMany(a => dict[a].Where(b => distance.TryAdd(b, distance[a] + 1))).ToList();
     return distance;
 }
-
-
