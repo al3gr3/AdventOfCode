@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2040 760" width="2040" height="760" font-family="'Segoe Print','Comic Sans MS',cursive" font-size="34" fill="#111" stroke="none">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9" fill="none" stroke="#111" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="2040" height="760" fill="#fff"/>
+
+  <g fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- top scale line with tick at left -->
+    <line x1="338" y1="47" x2="732" y2="47"/>
+    <line x1="352" y1="34" x2="352" y2="60"/>
+
+    <!-- left vertical axis: 60 / X / 40 -->
+    <line x1="190" y1="140" x2="248" y2="140"/>
+    <line x1="224" y1="92" x2="224" y2="140"/>
+    <line x1="224" y1="140" x2="224" y2="556" marker-end="url(#ah)"/>
+
+    <!-- three vertical arrows between corner rows -->
+    <line x1="460" y1="150" x2="460" y2="236" marker-end="url(#ah)"/>
+    <line x1="535" y1="136" x2="535" y2="232" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="634" y1="128" x2="634" y2="298" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+    <!-- horizontal arrows -->
+    <line x1="358" y1="266" x2="412" y2="258" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="384" y1="322" x2="547" y2="322" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="380" y1="380" x2="638" y2="372" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="442" y1="656" x2="516" y2="654" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+    <!-- small bracket bottom-middle -->
+    <line x1="826" y1="598" x2="826" y2="656" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <path d="M404,500 L418,516"/>
+  </g>
+
+  <!-- sketch labels -->
+  <g>
+    <text x="348" y="26" font-size="28">26</text>
+    <text x="762" y="26" font-size="30">66</text>
+    <text x="520" y="40">y</text>
+    <text x="1090" y="68">13</text>
+    <text x="1246" y="68">31</text>
+    <text x="1360" y="60">4</text>
+
+    <text x="122" y="158">60</text>
+    <text x="150" y="312">X</text>
+    <text x="130" y="486">40</text>
+
+    <text x="342" y="150" font-size="44">17</text>
+    <text x="746" y="156" font-size="44">1206</text>
+    <text x="320" y="494" font-size="44">1339</text>
+    <text x="756" y="480" font-size="44">267</text>
+
+    <text x="366" y="250" font-size="24">4</text>
+    <text x="472" y="204" font-size="22">9</text>
+    <text x="440" y="274">3</text>
+    <text x="546" y="190" font-size="24">13</text>
+    <text x="534" y="282">1</text>
+    <text x="648" y="220">31</text>
+    <text x="628" y="352">2</text>
+    <text x="460" y="354" font-size="26">4</text>
+    <text x="544" y="410">33</text>
+
+    <text x="520" y="676">29</text>
+    <text x="560" y="720">55</text>
+    <text x="820" y="620">70</text>
+    <text x="984" y="628">15</text>
+    <text x="1204" y="628">45</text>
+  </g>
+
+  <!-- puzzle text box -->
+  <rect x="965" y="142" width="865" height="148" fill="#0f1230"/>
+  <g font-family="Consolas,'Courier New',monospace" font-size="28" fill="#e6e6e6">
+    <text x="998" y="200">- The light with ID <tspan fill="#fff" stroke="#444" stroke-width="0">1</tspan> goes at coordinates 47,30.</text>
+    <text x="998" y="236">- The light with ID 2 goes at coordinates 29,59.</text>
+    <text x="998" y="272">- The light with ID 3 goes at coordinates 56,35.</text>
+  </g>
+
+  <!-- debugger table -->
+  <g font-family="'Segoe UI',Arial,sans-serif" font-size="18" fill="#222">
+    <rect x="1022" y="326" width="702" height="246" fill="#fff" stroke="#c9c9d6"/>
+    <rect x="1022" y="342" width="702" height="2" fill="#a9a9d0"/>
+    <text x="1026" y="364">Name</text>
+    <text x="1503" y="364">Value</text>
+    <line x1="1497" y1="344" x2="1497" y2="540" stroke="#ddd"/>
+    <text x="1030" y="394">&#8964;</text><text x="1077" y="394">corners</text><text x="1503" y="394">Count = 4</text>
+    <text x="1058" y="422">&#8250;</text><text x="1103" y="422">[0]</text><text x="1503" y="422">{[1206, Count = 2]}</text>
+    <text x="1058" y="450">&#8250;</text><text x="1103" y="450">[1]</text><text x="1503" y="450">{[17, Count = 2]}</text>
+    <text x="1058" y="478">&#8250;</text><text x="1103" y="478">[2]</text><text x="1503" y="478">{[1339, Count = 2]}</text>
+    <text x="1058" y="506">&#8250;</text><text x="1103" y="506">[3]</text><text x="1503" y="506">{[267, Count = 2]}</text>
+    <text x="1058" y="534">&#8250;</text><text x="1103" y="534">Raw View</text>
+  </g>
+</svg>
