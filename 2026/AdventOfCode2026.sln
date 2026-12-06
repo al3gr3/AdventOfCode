@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "p05", "p05\p05.csproj", "{1
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "p06", "p06\p06.csproj", "{082785D6-252C-47E1-88AA-EA2DE6F49E82}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "p07", "p07\p07.csproj", "{864CD2F5-12C7-4934-AC97-5C3DBC214934}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,6 +38,8 @@ Global
 		{1F6C1CB5-1D8B-4A36-B629-C3E498E7A52D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{082785D6-252C-47E1-88AA-EA2DE6F49E82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{082785D6-252C-47E1-88AA-EA2DE6F49E82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{864CD2F5-12C7-4934-AC97-5C3DBC214934}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{864CD2F5-12C7-4934-AC97-5C3DBC214934}.Debug|Any CPU.Build.0 = Debug|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
