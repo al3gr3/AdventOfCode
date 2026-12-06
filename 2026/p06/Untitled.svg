@@ -29,7 +29,6 @@
 
     <!-- small bracket bottom-middle -->
     <line x1="826" y1="598" x2="826" y2="656" marker-start="url(#ah)" marker-end="url(#ah)"/>
-    <path d="M404,500 L418,516"/>
   </g>
 
   <!-- sketch labels -->
@@ -62,7 +61,6 @@
 
     <text x="520" y="676">29</text>
     <text x="560" y="720">55</text>
-    <text x="820" y="620">70</text>
     <text x="984" y="628">15</text>
     <text x="1204" y="628">45</text>
   </g>
