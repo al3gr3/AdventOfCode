@@ -5,46 +5,40 @@ var froms = new Dictionary<string, List<Point>>();
 var extensions = new Dictionary<string, List<string>>();
 foreach (var line in lines)
 {
-    if (line.Contains(" is at "))
+    switch (line.Split(' ', ','))
     {
-        var splits = line.Split(new[] { " is at ", "," }, StringSplitOptions.RemoveEmptyEntries);
-        var p = new Point
-        {
-            X = int.Parse(splits[1]),
-            Y = int.Parse(splits[2])
-        };
-        points[splits[0]] = p;
-    }
-    else if (line.Contains("from"))
-    {
-        //C is -91,+60 from D
-        var splits = line.Split(new[] { " is ", " from ", "," }, StringSplitOptions.RemoveEmptyEntries);
-        var p = new Point
-        {
-            X = int.Parse(splits[1]),
-            Y = int.Parse(splits[2]),
-            Name = splits[3],
-        };
-        froms.TryAdd(splits[0], []);
-        froms[splits[0]].Add(p);
-        froms.TryAdd(p.Name, []);
-        froms[p.Name].Add(new Point
-        {
-            X = -1 * p.X,
-            Y = -1 * p.Y,
-            Name = splits[0],
-        });
-    }
-    else if (line.Contains("between"))
-    {
-        //D is between E and B
-        var splits = line.Split(new[] { " is between ", " and " }, StringSplitOptions.RemoveEmptyEntries);
-        betweens.TryAdd(splits[0], []);
-        betweens[splits[0]].Add(splits[1] + "|" + splits[2]);
-        extensions.TryAdd(splits[1], []);
-        extensions[splits[1]].Add(splits[0] + "|" + splits[2]);
-        extensions.TryAdd(splits[2], []);
-        extensions[splits[2]].Add(splits[0] + "|" + splits[1]);
+        case [var a, "is", "at", var px, var py]:                // A is at 10,20
+            points[a] = new Point
+            {
+                X = int.Parse(px),
+                Y = int.Parse(py)
+            };
+            break;
+        case [var c, "is", var dx, var dy, "from", var d]:       // C is -91,+60 from D
+            var p = new Point
+            {
+                X = int.Parse(dx),
+                Y = int.Parse(dy),
+                Name = d
+            };
+            froms.TryAdd(c, []);
+            froms[c].Add(p);
+            froms.TryAdd(d, []);
+            froms[d].Add(new Point
+            {
+                X = -p.X,
+                Y = -p.Y,
+                Name = c
+            });
+            break;
+        case [var d, "is", "between", var e, "and", var b]:      // D is between E and B
+            betweens.TryAdd(d, []);
+            betweens[d].Add(e + "|" + b);
+            extensions.TryAdd(e, []);
+            extensions[e].Add(d + "|" + b);
+            extensions.TryAdd(b, []);
+            extensions[b].Add(d + "|" + e);
+            break;
     }
 }
 int before;
