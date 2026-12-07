@@ -22,15 +22,15 @@ public class PositionSolver : IDisposable
         foreach (var line in lines)
             switch (line.Split(' ', ','))
             {
-                case [var a, "is", "at", var x, var y]:                       // A is at 10,20
+                case [var a, "is", "at", var x, var y]:             // A is at 10,20            => A = (x, y)
                     s.Equal(s.X(a), s.Num(x));
                     s.Equal(s.Y(a), s.Num(y));
                     break;
-                case [var c, "is", var dx, var dy, "from", var d]:            // C is -91,+60 from D
+                case [var c, "is", var dx, var dy, "from", var d]:  // C is -91,+60 from D      => C = D + (dx, dy)
                     s.Equal(s.X(c), s.ctx.MkAdd(s.X(d), s.Num(dx)));
                     s.Equal(s.Y(c), s.ctx.MkAdd(s.Y(d), s.Num(dy)));
                     break;
-                case [var d, "is", "between", var e, "and", var b]:           // D is between E and B
+                case [var d, "is", "between", var e, "and", var b]: // D is between E and B     => 2*D = E + B
                     s.Equal(s.ctx.MkMul(s.Num("2"), s.X(d)), s.ctx.MkAdd(s.X(e), s.X(b)));
                     s.Equal(s.ctx.MkMul(s.Num("2"), s.Y(d)), s.ctx.MkAdd(s.Y(e), s.Y(b)));
                     break;
@@ -42,15 +42,12 @@ public class PositionSolver : IDisposable
 
     private ArithExpr Num(string n) => ctx.MkReal(int.Parse(n));
 
-    public (double X, double Y) Locate(string name)
+    public void Locate(string name)
     {
         var model = solver.Model;
         var x = model.Evaluate(X(name), true);
         var y = model.Evaluate(Y(name), true);
-
-        return (
-            double.Parse(((RatNum)x).ToDecimalString(6), System.Globalization.CultureInfo.InvariantCulture), 
-            double.Parse(((RatNum)y).ToDecimalString(6), System.Globalization.CultureInfo.InvariantCulture));
+        Console.WriteLine($"{x},{y}");
     }
 
     private void Equal(ArithExpr left, ArithExpr right) => solver.Add(ctx.MkEq(left, right));
