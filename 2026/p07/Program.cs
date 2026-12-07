@@ -1,6 +1,6 @@
 ﻿var lines = File.ReadAllLines("TextFile1.txt");
 var points = new Dictionary<string, Point>();
-var betweens = new Dictionary<string, string>();
+var betweens = new Dictionary<string, List<string>>();
 var froms = new Dictionary<string, List<Point>>();
 var extensions = new Dictionary<string, List<string>>();
 foreach (var line in lines)
@@ -39,7 +39,8 @@ foreach (var line in lines)
     {
         //D is between E and B
         var splits = line.Split(new[] { " is between ", " and " }, StringSplitOptions.RemoveEmptyEntries);
-        betweens[splits[0]] = splits[1] + "|" + splits[2];
+        betweens.TryAdd(splits[0], []);
+        betweens[splits[0]].Add(splits[1] + "|" + splits[2]);
         extensions.TryAdd(splits[1], []);
         extensions[splits[1]].Add(splits[0] + "|" + splits[2]);
         extensions.TryAdd(splits[2], []);
@@ -58,16 +59,17 @@ do
                     X = from.X + rel.X,
                     Y = from.Y + rel.Y
                 };
-    foreach (var (v, between) in betweens)
-    {
-        var splits = between.Split('|');
-        if (!points.ContainsKey(v) && points.TryGetValue(splits[0], out var left) && points.TryGetValue(splits[1], out var right))
-            points[v] = new Point
-            {
-                X = (left.X + right.X) / 2,
-                Y = (left.Y + right.Y) / 2
-            };
-    }
+    foreach (var (v, list) in betweens)
+        foreach (var between in list)
+        {
+            var splits = between.Split('|');
+            if (!points.ContainsKey(v) && points.TryGetValue(splits[0], out var left) && points.TryGetValue(splits[1], out var right))
+                points[v] = new Point
+                {
+                    X = (left.X + right.X) / 2,
+                    Y = (left.Y + right.Y) / 2
+                };
+        }
     foreach (var (v, list) in extensions)
         foreach (var extension in list)
         {
