@@ -86,5 +86,21 @@ do
 var shovel = points["SHOVEL"];
 Console.WriteLine($"{shovel.X},{shovel.Y}");
 
-var x = points["X"];
-Console.WriteLine($"{x.X},{x.Y}");
+if (points.ContainsKey("X"))
+{
+    var x = points["X"];
+    Console.WriteLine($"{x.X},{x.Y}");
+}
+else
+    Console.WriteLine("cannot find X");
+
+
+using (var solver = PositionSolver.FromLines(File.ReadAllLines("TextFile1.txt")))
+{
+    var z3shovel = solver.Locate("SHOVEL");
+    Console.WriteLine($"Z3 SHOVEL {z3shovel.X},{z3shovel.Y}");
+
+    var x = solver.Locate("X");
+    Console.WriteLine($"Z3 X {x.X},{x.Y}");
+}
+
