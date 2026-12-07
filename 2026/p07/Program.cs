@@ -46,52 +46,43 @@ foreach (var line in lines)
         extensions[splits[2]].Add(splits[0] + "|" + splits[1]);
     }
 }
-var shovel = Find("SHOVEL")!;
-Console.WriteLine($"{shovel.X},{shovel.Y}");
-
-var x = Find("X")!;
-Console.WriteLine($"{x.X},{x.Y}");
-
-Point? Find(string v, string path = "")
+int before;
+do
 {
-    if (points.TryGetValue(v, out var known))
-        return known;
-    if (path.Split("->").Contains(v))
-        return null; // cycle
-    var next = path + "->" + v;
-    foreach (var rel in froms.GetValueOrDefault(v) ?? [])
-    {
-        var from = Find(rel.Name, next);
-        if (from != null)
-            return points[v] = new Point 
-            { 
-                X = from.X + rel.X, 
-                Y = from.Y + rel.Y 
-            };
-    }
-    if (betweens.TryGetValue(v, out var between))
+    before = points.Count;
+    foreach (var (v, rels) in froms)
+        foreach (var rel in rels)
+            if (!points.ContainsKey(v) && points.TryGetValue(rel.Name, out var from))
+                points[v] = new Point
+                {
+                    X = from.X + rel.X,
+                    Y = from.Y + rel.Y
+                };
+    foreach (var (v, between) in betweens)
     {
         var splits = between.Split('|');
-        var left = Find(splits[0], next);
-        var right = Find(splits[1], next);
-        if (left != null && right != null)
-            return points[v] = new Point 
-            { 
-                X = (left.X + right.X) / 2, 
-                Y = (left.Y + right.Y) / 2 
-            };
-    }
-    foreach (var extension in extensions.GetValueOrDefault(v) ?? [])
-    {
-        var splits = extension.Split('|');
-        var center = Find(splits[0], next);
-        var right = Find(splits[1], next);
-        if (center != null && right != null)
-            return points[v] = new Point
+        if (!points.ContainsKey(v) && points.TryGetValue(splits[0], out var left) && points.TryGetValue(splits[1], out var right))
+            points[v] = new Point
             {
-                X = 2 * center.X - right.X,
-                Y = 2 * center.Y - right.Y,
+                X = (left.X + right.X) / 2,
+                Y = (left.Y + right.Y) / 2
             };
     }
-    return null;
-}
+    foreach (var (v, list) in extensions)
+        foreach (var extension in list)
+        {
+            var splits = extension.Split('|');
+            if (!points.ContainsKey(v) && points.TryGetValue(splits[0], out var center) && points.TryGetValue(splits[1], out var right))
+                points[v] = new Point
+                {
+                    X = 2 * center.X - right.X,
+                    Y = 2 * center.Y - right.Y,
+                };
+        }
+} while (points.Count > before);
+
+var shovel = points["SHOVEL"];
+Console.WriteLine($"{shovel.X},{shovel.Y}");
+
+var x = points["X"];
+Console.WriteLine($"{x.X},{x.Y}");
