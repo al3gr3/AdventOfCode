@@ -1,7 +1,7 @@
 ﻿var lines = File.ReadAllLines("TextFile1.txt");
 var points = new Dictionary<string, Point>();
 var betweens = new Dictionary<string, string>();
-var froms = new Dictionary<string, Point>();
+var froms = new Dictionary<string, List<Point>>();
 foreach (var line in lines)
 {
     if (line.Contains(" is at "))
@@ -24,7 +24,15 @@ foreach (var line in lines)
             Y = int.Parse(splits[2]),
             Name = splits[3],
         };
-        froms[splits[0]] = p;
+        froms.TryAdd(splits[0], []);
+        froms[splits[0]].Add(p);
+        froms.TryAdd(p.Name, []);
+        froms[p.Name].Add(new Point
+        {
+            X = -1 * p.X,
+            Y = -1 * p.Y,
+            Name = splits[0],
+        });
     }
     else if (line.Contains("between"))
     {
@@ -33,33 +41,40 @@ foreach (var line in lines)
         betweens[splits[0]] = splits[1] + "|" + splits[2];
     }
 }
+var shovel = Find("SHOVEL")!;
+Console.WriteLine($"{shovel.X},{shovel.Y}");
 
-var point = Find("SHOVEL");
-Console.WriteLine($"{point.X},{point.Y}");
+//var x = Find("X");
+//Console.WriteLine($"{x.X},{x.Y}");
 
-Point Find(string v)
+Point? Find(string v, string path = "")
 {
-    if (points.ContainsKey(v))
-        return points[v];
-    else if (froms.ContainsKey(v))
+    if (points.TryGetValue(v, out var known))
+        return known;
+    if (path.Split("->").Contains(v))
+        return null; // cycle
+    var next = path + "->" + v;
+    foreach (var rel in froms.GetValueOrDefault(v) ?? [])
     {
-        var from = Find(froms[v].Name);
-        return points[v] = new Point
-        {
-            X = from.X + froms[v].X,
-            Y = from.Y + froms[v].Y,
-        };
+        var from = Find(rel.Name, next);
+        if (from != null)
+            return points[v] = new Point 
+            { 
+                X = from.X + rel.X, 
+                Y = from.Y + rel.Y 
+            };
     }
-    else if (betweens.ContainsKey(v))
+    if (betweens.TryGetValue(v, out var between))
     {
-        var splits = betweens[v].Split('|');
-        var left = Find(splits[0]);
-        var right = Find(splits[1]);
-        return points[v] = new Point
-        {
-            X = (left.X + right.X) / 2,
-            Y = (left.Y + right.Y) / 2,
-        };
+        var splits = between.Split('|');
+        var left = Find(splits[0], next);
+        var right = Find(splits[1], next);
+        if (left != null && right != null)
+            return points[v] = new Point 
+            { 
+                X = (left.X + right.X) / 2, 
+                Y = (left.Y + right.Y) / 2 
+            };
     }
-    throw new Exception();
+    return null;
 }
