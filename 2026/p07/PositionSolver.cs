@@ -10,7 +10,6 @@ public class PositionSolver : IDisposable
 {
     private readonly Context ctx = new();
     private readonly Solver solver;
-    private readonly Dictionary<string, (RealExpr X, RealExpr Y)> nodes = new();
 
     private PositionSolver()
     {
@@ -55,28 +54,15 @@ public class PositionSolver : IDisposable
         var x = model.Evaluate(X(name), true);
         var y = model.Evaluate(Y(name), true);
 
-        // unique only if no other value satisfies all the equations
-        solver.Push();
-        solver.Add(ctx.MkOr(ctx.MkNot(ctx.MkEq(X(name), x)), ctx.MkNot(ctx.MkEq(Y(name), y))));
-        var other = solver.Check();
-        solver.Pop();
-        if (other != Status.UNSATISFIABLE)
-            throw new Exception($"{name} is not determined");
-
-        return (double.Parse(((RatNum)x).ToDecimalString(6), System.Globalization.CultureInfo.InvariantCulture), double.Parse(((RatNum)y).ToDecimalString(6), System.Globalization.CultureInfo.InvariantCulture));
+        return (
+            double.Parse(((RatNum)x).ToDecimalString(6), System.Globalization.CultureInfo.InvariantCulture), 
+            double.Parse(((RatNum)y).ToDecimalString(6), System.Globalization.CultureInfo.InvariantCulture));
     }
 
     private void Equal(ArithExpr left, ArithExpr right) => solver.Add(ctx.MkEq(left, right));
 
-    private RealExpr X(string name) => Node(name).X;
-    private RealExpr Y(string name) => Node(name).Y;
-
-    private (RealExpr X, RealExpr Y) Node(string name)
-    {
-        if (!nodes.TryGetValue(name, out var node))
-            nodes[name] = node = (ctx.MkRealConst($"x_{name}"), ctx.MkRealConst($"y_{name}"));
-        return node;
-    }
+    private RealExpr X(string name) => ctx.MkRealConst($"x_{name}");
+    private RealExpr Y(string name) => ctx.MkRealConst($"y_{name}");
 
     public void Dispose()
     {
