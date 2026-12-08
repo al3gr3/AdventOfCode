@@ -10,18 +10,16 @@ int FindIndexInSeed(long index)
 {
     if (index < seed.Length)
         return (int)index;
-    if (index == seed.Length)
-        return 0;
 
-    var initial = (long)Math.Sqrt(index * 2);
-    var checks = Enumerable.Range(-3, 4).Select(x => initial + x);
-    foreach (var lastStep in checks)
-    {
-        var before = seed.Length + lastStep * (lastStep + 1) / 2;
-        var after = before + lastStep + 1;
-        // we have found that after step number (lastStep + 1), password is long enough to contain index
-        if (before <= index && index < after)
-            return (FindIndexInSeed(lastStep + lastStep - (index - before)));
-    }
-    throw new Exception("fail");
+    long LengthAfter(long step) => seed.Length + step * (step + 1) / 2;
+
+    // estimate the step, then correct it (never goes below 0, because Before(0) == seed.Length <= index)
+    var lastStep = (long)Math.Sqrt(2.0 * (index - seed.Length));
+    while (LengthAfter(lastStep) > index)
+        lastStep--;
+    while (LengthAfter(lastStep + 1) <= index)
+        lastStep++;
+
+    // we have found that after step number (lastStep + 1), password is long enough to contain index
+    return FindIndexInSeed(lastStep + lastStep - (index - LengthAfter(lastStep)));
 }
