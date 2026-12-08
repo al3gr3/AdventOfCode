@@ -30,15 +30,15 @@
   <!-- red box around "dceacbed" -->
   <rect x="1048" y="173" width="140" height="52" fill="none" stroke="#e0262b" stroke-width="4"/>
 
-  <!-- brackets join identical characters (same letter at both ends), one colour each -->
+  <!-- brackets join identical characters (same letter at both ends), one colour each; legs sharing a character are 3px apart -->
   <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path stroke="#e6194b" d="M100.0,226 v18 a12,12 0 0 0 12,12 h39.2 a12,12 0 0 0 12,-12 v-18"/> <!-- c2-c6 -->
-    <path stroke="#f58231" d="M104.0,226 v36 a12,12 0 0 0 12,12 h106.4 a12,12 0 0 0 12,-12 v-36"/> <!-- c2-c10 -->
-    <path stroke="#c9a400" d="M171.2,226 v18 a12,12 0 0 0 12,12 h52.0 a12,12 0 0 0 12,-12 v-18"/> <!-- c6-c11 -->
-    <path stroke="#3cb44b" d="M238.4,226 v58 a12,12 0 0 0 12,12 h140.0 a12,12 0 0 0 12,-12 v-58"/> <!-- c10-c20 -->
-    <path stroke="#00a99d" d="M402.4,226 v83 a12,12 0 0 0 12,12 h644.0 a12,12 0 0 0 12,-12 v-83"/> <!-- c20-c60 -->
+    <path stroke="#e6194b" d="M101.5,226 v18 a12,12 0 0 0 12,12 h40.2 a12,12 0 0 0 12,-12 v-18"/> <!-- c2-c6 -->
+    <path stroke="#f58231" d="M98.5,226 v36 a12,12 0 0 0 12,12 h108.9 a12,12 0 0 0 12,-12 v-36"/> <!-- c2-c10 -->
+    <path stroke="#c9a400" d="M168.7,226 v18 a12,12 0 0 0 12,12 h57.0 a12,12 0 0 0 12,-12 v-18"/> <!-- c6-c11 -->
+    <path stroke="#3cb44b" d="M237.4,226 v58 a12,12 0 0 0 12,12 h139.5 a12,12 0 0 0 12,-12 v-58"/> <!-- c10-c20 -->
+    <path stroke="#00a99d" d="M403.9,226 v83 a12,12 0 0 0 12,12 h646.5 a12,12 0 0 0 12,-12 v-83"/> <!-- c20-c60 -->
     <path stroke="#4363d8" d="M217.6,226 v108 a12,12 0 0 0 12,12 h816.0 a12,12 0 0 0 12,-12 v-108"/> <!-- d9-d59 -->
-    <path stroke="#911eb4" d="M255.2,226 v138 a12,12 0 0 0 12,12 h946.4 a12,12 0 0 0 12,-12 v-138"/> <!-- c11-c69 -->
-    <path stroke="#f032e6" d="M230.4,226 v168 a12,12 0 0 0 12,12 h988.0 a12,12 0 0 0 12,-12 v-168"/> <!-- c10-c70 -->
+    <path stroke="#911eb4" d="M252.7,226 v138 a12,12 0 0 0 12,12 h948.9 a12,12 0 0 0 12,-12 v-138"/> <!-- c11-c69 -->
+    <path stroke="#f032e6" d="M234.4,226 v168 a12,12 0 0 0 12,12 h984.0 a12,12 0 0 0 12,-12 v-168"/> <!-- c10-c70 -->
   </g>
 </svg>
