@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1366 520" width="1366" height="520">
+  <rect width="1366" height="520" fill="#fff"/>
+
+  <!-- terminal panel -->
+  <rect x="55" y="45" width="1217" height="180" fill="#12121c"/>
+  <g font-family="Consolas,'Courier New',monospace" font-size="30" fill="#d8d8d8" xml:space="preserve">
+    <text x="58" y="98">Step 11:</text>
+    <text x="58" y="136" textLength="1008" lengthAdjust="spacingAndGlyphs">abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd</text>
+    <text x="228" y="170" textLength="184" lengthAdjust="spacing" font-size="26">^^^^^^^^^^^</text>
+    <text x="1068" y="170" textLength="184" lengthAdjust="spacing" font-size="26">vvvvvvvvvvv</text>
+    <text x="58" y="206" textLength="1193" lengthAdjust="spacingAndGlyphs">abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc</text>
+  </g>
+
+  <!-- vertical marker lines, each exactly between two characters (x = 58 + 16.8 * k) -->
+  <g stroke="#e0262b" stroke-width="1.5" fill="none">
+    <line x1="142"   y1="35" x2="142"   y2="162"/>
+    <line x1="158.8" y1="52" x2="158.8" y2="155"/>
+    <line x1="192.4" y1="75" x2="192.4" y2="150"/>
+    <line x1="242.8" y1="95" x2="242.8" y2="148"/>
+    <line x1="310"   y1="103" x2="310"  y2="150"/>
+    <line x1="394"   y1="103" x2="394"  y2="150"/>
+    <line x1="494.8" y1="97" x2="494.8" y2="170"/>
+    <line x1="612.4" y1="103" x2="612.4" y2="158"/>
+    <line x1="746.8" y1="97" x2="746.8" y2="158"/>
+    <line x1="898"   y1="100" x2="898"  y2="170"/>
+    <line x1="1066"  y1="97" x2="1066"  y2="170"/>
+  </g>
+
+
+  <!-- red box around "dceacbed" -->
+  <rect x="1048" y="173" width="140" height="52" fill="none" stroke="#e0262b" stroke-width="4"/>
+
+  <!-- brackets join identical characters (same letter at both ends), one colour each -->
+  <g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#e6194b" d="M100.0,226 v18 a12,12 0 0 0 12,12 h39.2 a12,12 0 0 0 12,-12 v-18"/> <!-- c2-c6 -->
+    <path stroke="#f58231" d="M104.0,226 v36 a12,12 0 0 0 12,12 h106.4 a12,12 0 0 0 12,-12 v-36"/> <!-- c2-c10 -->
+    <path stroke="#c9a400" d="M171.2,226 v18 a12,12 0 0 0 12,12 h52.0 a12,12 0 0 0 12,-12 v-18"/> <!-- c6-c11 -->
+    <path stroke="#3cb44b" d="M238.4,226 v58 a12,12 0 0 0 12,12 h140.0 a12,12 0 0 0 12,-12 v-58"/> <!-- c10-c20 -->
+    <path stroke="#00a99d" d="M402.4,226 v83 a12,12 0 0 0 12,12 h644.0 a12,12 0 0 0 12,-12 v-83"/> <!-- c20-c60 -->
+    <path stroke="#4363d8" d="M217.6,226 v108 a12,12 0 0 0 12,12 h816.0 a12,12 0 0 0 12,-12 v-108"/> <!-- d9-d59 -->
+    <path stroke="#911eb4" d="M255.2,226 v138 a12,12 0 0 0 12,12 h946.4 a12,12 0 0 0 12,-12 v-138"/> <!-- c11-c69 -->
+    <path stroke="#f032e6" d="M230.4,226 v168 a12,12 0 0 0 12,12 h988.0 a12,12 0 0 0 12,-12 v-168"/> <!-- c10-c70 -->
+  </g>
+</svg>
