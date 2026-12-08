@@ -22,5 +22,5 @@ int FindIndexInSeed(long index)
 
     // we have found that after step number (lastStep + 1), password is long enough to contain index
     var offset = index - LengthAfter(lastStep);
-    return FindIndexInSeed(lastStep - 1 + (lastStep + 1 - offset));
+    return FindIndexInSeed(lastStep + (lastStep - offset));
 }
