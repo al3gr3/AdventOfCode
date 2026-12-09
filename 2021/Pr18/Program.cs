@@ -58,7 +58,7 @@ internal class SnailFishNumber
     }
     public override string ToString() => Value.HasValue ? Value.ToString() : $"[{One},{Two}]";
 
-    private void Recurse(List<(SnailFishNumber, int)> dfs, int depth)
+    private void Recurse(List<(SnailFishNumber Node, int Depth)> dfs, int depth)
     {
         if (Value.HasValue)
             dfs.Add((this, depth));
@@ -76,13 +76,13 @@ internal class SnailFishNumber
 
     private bool Explode()
     {
-        var dfs = new List<(SnailFishNumber, int)>();
+        var dfs = new List<(SnailFishNumber Node, int Depth)>();
         this.Recurse(dfs, 0);
-        var toExplodeIndex = dfs.FindIndex(x => x.Item2 == 5);
+        var toExplodeIndex = dfs.FindIndex(x => x.Depth == 5);
         if (toExplodeIndex < 0)
             return false;
 
-        var toExplode = dfs[toExplodeIndex].Item1.Parent;
+        var toExplode = dfs[toExplodeIndex].Node.Parent;
         var one = toExplode.One.Value.Value;
         var two = toExplode.Two.Value.Value;
         toExplode.Value = 0;
@@ -90,9 +90,9 @@ internal class SnailFishNumber
         toExplode.Two = null;
 
         if (toExplodeIndex > 0)
-            dfs[toExplodeIndex - 1].Item1.Value += one;
+            dfs[toExplodeIndex - 1].Node.Value += one;
         if (toExplodeIndex < dfs.Count - 2)
-            dfs[toExplodeIndex + 2].Item1.Value += two;
+            dfs[toExplodeIndex + 2].Node.Value += two;
 
         return true;
     }
