@@ -70,37 +70,39 @@ internal class SnailFishNumber
     }
     internal void Reduce()
     {
-        start:
+        // one reduction per iteration, explodes before splits; stop when neither applies
+        while (Explode() || Split()) { }
+    }
+
+    private bool Explode()
+    {
         var dfs = new List<(SnailFishNumber, int)>();
         this.Recurse(dfs, 0);
         var toExplodeIndex = dfs.FindIndex(x => x.Item2 == 5);
-        if (toExplodeIndex > -1)
-        {
-            var toExplode = dfs[toExplodeIndex].Item1.Parent;
-            var one = toExplode.One.Value.Value;
-            var two = toExplode.Two.Value.Value;
-            toExplode.Value = 0;
-            toExplode.One = null;
-            toExplode.Two = null;
+        if (toExplodeIndex < 0)
+            return false;
 
-            if (toExplodeIndex > 0)
-                dfs[toExplodeIndex - 1].Item1.Value += one;
-            if (toExplodeIndex < dfs.Count - 2)
-                dfs[toExplodeIndex + 2].Item1.Value += two;
+        var toExplode = dfs[toExplodeIndex].Item1.Parent;
+        var one = toExplode.One.Value.Value;
+        var two = toExplode.Two.Value.Value;
+        toExplode.Value = 0;
+        toExplode.One = null;
+        toExplode.Two = null;
 
-            goto start;
-        }
+        if (toExplodeIndex > 0)
+            dfs[toExplodeIndex - 1].Item1.Value += one;
+        if (toExplodeIndex < dfs.Count - 2)
+            dfs[toExplodeIndex + 2].Item1.Value += two;
 
-        if (this.Split())
-            goto start;
-     }
+        return true;
+    }
 
     internal bool Split()
     {
         if (Value >= 10)
         {
             One = new SnailFishNumber { Value = Value / 2, Parent = this };
-            Two = new SnailFishNumber { Value = (int)Math.Ceiling(Value.Value / (decimal)2), Parent = this };
+            Two = new SnailFishNumber { Value = (Value.Value + 1) / 2, Parent = this };
             Value = null;
             return true;
         }
