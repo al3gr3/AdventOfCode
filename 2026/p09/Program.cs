@@ -1,4 +1,11 @@
-﻿var lines = File.ReadAllLines("TextFile1.txt").Select(x => $"#{x}#").ToList();
+﻿var lines = File.ReadAllLines("TextFile1.txt")
+    .Select(x => $"#{x}#"
+    .Replace('F', '┌')
+    .Replace('7', '┐')
+    .Replace('L', '└')
+    .Replace('J', '┘')
+    .Replace('|', '│')
+    .Replace('-', '─')).ToList();
 var sizeX = lines[0].Length - 2;
 var sizeY = lines.Count();
 var top = new string('#', sizeX + 2);
@@ -214,7 +221,10 @@ void Print()
             var color = colors[y][x];
             if (color > 0)
                 Console.ForegroundColor = palette[(color - 1) % palette.Length];
-            Console.Write(lines[y][x]);
+            // console cells are about twice as tall as wide, so each cell is two characters wide;
+            // pipes that connect to the right extend with a horizontal line
+            var c = lines[y][x];
+            Console.Write("─┌└".Contains(c) ? $"{c}─" : $"{c} ");
             Console.ResetColor();
         }
         Console.WriteLine();
