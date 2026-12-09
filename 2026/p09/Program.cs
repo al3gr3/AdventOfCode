@@ -44,35 +44,33 @@ var prices = new Dictionary<char, int>
     { '.', 0 },
     { '#', 0 },
 };
+var colors = Enumerable.Range(0, sizeY + 2).Select(y => new int[sizeX + 2]).ToArray();
 
 DeduceAll();
+Console.WriteLine(CountPrice());
+
+Flood();
 Print();
 Console.WriteLine(CountPrice());
 
-while (lines.Any(x => x.Contains('.')))
-{
-
-}
-Print();
-Console.WriteLine(CountPrice());
-
-var colors = Enumerable.Range(0, sizeY + 2).Select(y => new int[sizeX + 2]).ToArray();
 void Flood()
 {
-    var isChanged = false;
-    do
-    {
-        isChanged = false;
+    var lastColorUsed = 0;
+    var closed = 0;
+    var dots = 0;
+    for (var x = 1; x <= sizeX; x++)
+        for (var y = 1; y <= sizeY; y++)
+            if ("|-JLF7".Contains(lines[y][x]) && colors[y][x] == 0)
+            {
+                var isClosed = FloodWithColor(x, y, ++lastColorUsed);
+                if (isClosed)
+                    closed++;
+            }
+            else if (lines[y][x] == '.')
+                dots++;
 
-        for (var x = 1; x <= sizeX; x++)
-            for (var y = 1; y <= sizeY; y++)
-                if ("|-JLF7".Contains(lines[y][x]) && colors[y][x] == 0)
-                {
-                    isChanged = true;
-                    var isClosed = FloodWithColor(x, y, 1);
-                }
 
-    } while (isChanged);
+    Console.WriteLine($"total {lastColorUsed}, of them closed {closed}. Dots: {dots}");
 }
 
 bool FloodWithColor(int x, int y, int color)
@@ -156,5 +154,25 @@ void SetCharAt(int x, int y, char c)
 
 void Print()
 {
-    lines.ForEach(x => Console.WriteLine(x));
+    Console.OutputEncoding = System.Text.Encoding.UTF8;
+    var glyphs = new Dictionary<char, char> { { 'F', '┌' }, { '7', '┐' }, { 'L', '└' }, { 'J', '┘' }, { '|', '│' }, { '-', '─' } };
+
+    ConsoleColor[] palette =
+    [
+        ConsoleColor.Red, ConsoleColor.Green, ConsoleColor.Yellow, ConsoleColor.Cyan, ConsoleColor.Magenta, ConsoleColor.Blue,
+        ConsoleColor.DarkRed, ConsoleColor.DarkGreen, ConsoleColor.DarkYellow, ConsoleColor.DarkCyan, ConsoleColor.DarkMagenta,
+    ];
+
+    for (var y = 0; y < lines.Count; y++)
+    {
+        for (var x = 0; x < lines[y].Length; x++)
+        {
+            var color = colors[y][x];
+            if (color > 0)
+                Console.ForegroundColor = palette[(color - 1) % palette.Length];
+            Console.Write(glyphs.GetValueOrDefault(lines[y][x], lines[y][x]));
+            Console.ResetColor();
+        }
+        Console.WriteLine();
+    }
 }
