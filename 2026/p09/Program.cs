@@ -90,6 +90,11 @@ bool Flood()
                         ? Separate(ends.OrderBy(p => p.Y).ToList(), Down, Up)
                         : Separate(ends.OrderBy(p => p.X).ToList(), Right, Left);
                     isChanged |= isSeparated;
+                    // the resolved ends now belong to this chain: mark them visited so the scan does not start a new chain there;
+                    // FloodWithColor (colors != color) walks through them into the chain they connect to
+                    foreach (var end in ends)
+                        if (lines[end.Y][end.X] != '.')
+                            colors[end.Y][end.X] = lastColorUsed;
                     twos++;
                 }
             }
@@ -111,9 +116,6 @@ bool Resolve(Point p, int obstruction)
     if (deduced == '.')
         return false;
     lines[p.Y][p.X] = deduced;
-    // mark as visited so the scan does not start a new chain here; -1 is not a real chain colour,
-    // and FloodWithColor (colors != color) walks through it into the chain it belongs to
-    colors[p.Y][p.X] = -1;
     return true;
 }
 
