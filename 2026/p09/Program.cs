@@ -16,6 +16,15 @@ var lines = rows.Select(x => x.ToCharArray()).ToArray();
 
 const int Up = 1, Right = 2, Down = 4, Left = 8;
 
+var glyphs = new Dictionary<char, int>
+{
+    { '┐', Left + Down },
+    { '┘', Up + Left },
+    { '└', Up + Right },
+    { '┌', Right + Down },
+    { '│', Up + Down },
+    { '─', Left + Right },
+};
 var directions = new[]
 {
     new Point { Y = -1, X = 0, MustBeConnected = "┐┌│", Code = Up },
@@ -24,15 +33,14 @@ var directions = new[]
     new Point { Y = 0, X = -1, MustBeConnected = "─└┌", Code = Left },
 };
 
-var obstructedToDict = new Dictionary<int, char>
+int Opposite(int toNum)
 {
-    { Up + Right,       '┐' },
-    { Right + Down,     '┘' },
-    { Down + Left,      '└' },
-    { Left + Up,        '┌' },
-    { Left + Right,     '│' },
-    { Up + Down,        '─' },
-};
+    var to = directions.First(x => x.Code == toNum);
+    var from = new Point { Y = to.Y * -1, X = to.X * -1 };
+    return directions.First(x => x.X == from.X && x.Y == from.Y).Code;
+}
+
+char ObstructedToDict(int code) => glyphs.First(kvp => kvp.Value == (Up + Down + Left + Right - code)).Key;
 
 var mustBeConnectedToDict = new Dictionary<int, char>
 {
@@ -52,7 +60,7 @@ Console.WriteLine(CountPrice());
 while (Flood())
 {
     DeduceAll();
-    Print();
+    //Print();
 }
 
 Print();
@@ -145,7 +153,6 @@ void DeduceAll()
 
         for (var x = 1; x <= sizeX; x++)
             for (var y = 1; y <= sizeY; y++)
-            {
                 if (lines[y][x] == '.')
                 {
                     var deduce = Deduce(x, y);
@@ -155,7 +162,6 @@ void DeduceAll()
                         lines[y][x] = deduce;
                     }
                 }
-            }
     } while (isChanged);
 }
 
@@ -189,7 +195,7 @@ char Deduce(int x, int y, int? obstruction = null)
     if (obstruction.HasValue && !obstructed.Any(x => x.Code == obstruction.Value))
         obstructed.Add(directions.First(x => x.Code == obstruction.Value));
     if (obstructed.Count == 2)
-        return obstructedToDict[obstructed.Sum(x => x.Code)];
+        return ObstructedToDict(obstructed.Sum(x => x.Code));
     return '.';
 }
 
