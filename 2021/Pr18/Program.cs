@@ -26,9 +26,7 @@ internal class SnailFishNumber
                 else if (stripped[i] == ',' && countOfParentheses == 0)
                 {
                     One = new SnailFishNumber(stripped.Substring(0, i));
-                    One.Parent = this;
                     Two = new SnailFishNumber(stripped.Substring(i + 1));
-                    Two.Parent = this;
                     break;
                 }
             }
@@ -40,7 +38,7 @@ internal class SnailFishNumber
     public SnailFishNumber() { }
 
     internal int? Value;
-    internal SnailFishNumber One, Two, Parent;
+    internal SnailFishNumber One, Two;
     internal int Magnitude => Value ?? One.Magnitude * 3 + Two.Magnitude * 2;
 
     private SnailFishNumber Clone() => new SnailFishNumber(this.ToString());
@@ -51,21 +49,19 @@ internal class SnailFishNumber
             One = this.Clone(), 
             Two = two.Clone(),
         };
-        newNumber.One.Parent = newNumber;
-        newNumber.Two.Parent = newNumber;
         newNumber.Reduce();
         return newNumber;
     }
     public override string ToString() => Value.HasValue ? Value.ToString() : $"[{One},{Two}]";
 
-    private void Recurse(List<(SnailFishNumber Node, int Depth)> dfs, int depth)
+    private void Recurse(List<(SnailFishNumber Node, int Depth, SnailFishNumber Parent)> dfs, int depth, SnailFishNumber parent = null)
     {
         if (Value.HasValue)
-            dfs.Add((this, depth));
+            dfs.Add((this, depth, parent));
         else
         {
-            One.Recurse(dfs, depth + 1);
-            Two.Recurse(dfs, depth + 1);
+            One.Recurse(dfs, depth + 1, this);
+            Two.Recurse(dfs, depth + 1, this);
         }
     }
     internal void Reduce()
@@ -76,13 +72,13 @@ internal class SnailFishNumber
 
     private bool Explode()
     {
-        var dfs = new List<(SnailFishNumber Node, int Depth)>();
+        var dfs = new List<(SnailFishNumber Node, int Depth, SnailFishNumber Parent)>();
         this.Recurse(dfs, 0);
         var toExplodeIndex = dfs.FindIndex(x => x.Depth == 5);
         if (toExplodeIndex < 0)
             return false;
 
-        var toExplode = dfs[toExplodeIndex].Node.Parent;
+        var toExplode = dfs[toExplodeIndex].Parent;
         var one = toExplode.One.Value.Value;
         var two = toExplode.Two.Value.Value;
         toExplode.Value = 0;
@@ -101,8 +97,8 @@ internal class SnailFishNumber
     {
         if (Value >= 10)
         {
-            One = new SnailFishNumber { Value = Value / 2, Parent = this };
-            Two = new SnailFishNumber { Value = (Value.Value + 1) / 2, Parent = this };
+            One = new SnailFishNumber { Value = Value / 2 };
+            Two = new SnailFishNumber { Value = (Value.Value + 1) / 2 };
             Value = null;
             return true;
         }
