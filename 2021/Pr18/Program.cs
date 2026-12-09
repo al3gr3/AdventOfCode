@@ -1,8 +1,13 @@
 ﻿var numbers = File.ReadAllLines("TextFile1.txt").Select(x => new SnailFishNumber(x)).ToArray();
 
-var s = new SnailFishNumber("[[[[4,3],4],4],[7,[[8,4],9]]]").Add(new SnailFishNumber("[1,1]"));
-s.Reduce();
-Console.WriteLine(s);
+var sum = numbers[0];
+foreach(var number in numbers.Skip(1))
+{
+    sum = sum.Add(number);
+    sum.Reduce();
+}
+
+Console.WriteLine(sum.Magnitude);
 
 internal class SnailFishNumber
 {
@@ -22,7 +27,9 @@ internal class SnailFishNumber
                 else if (stripped[i] == ',' && countOfParentheses == 0)
                 {
                     One = new SnailFishNumber(stripped.Substring(0, i));
+                    One.Parent = this;
                     Two = new SnailFishNumber(stripped.Substring(i + 1));
+                    Two.Parent = this;
                     break;
                 }
             }
@@ -34,16 +41,23 @@ internal class SnailFishNumber
     public SnailFishNumber() { }
 
     internal int? Value;
-    internal SnailFishNumber One, Two;
+    internal SnailFishNumber One, Two, Parent;
     internal int Magnitude => Value ?? One.Magnitude * 3 + Two.Magnitude * 2;
 
-    internal SnailFishNumber Add(SnailFishNumber two) => new() { One = this, Two = two };
+    internal SnailFishNumber Add(SnailFishNumber two)
+    {
+        var newNumber = new SnailFishNumber() { One = this, Two = two };
+        newNumber.One.Parent = newNumber;
+        newNumber.Two.Parent = newNumber;
+        return newNumber;
+    }
     public override string ToString() => Value.HasValue ? Value.ToString() : $"[{One},{Two}]";
 
     internal void Recurse(List<(SnailFishNumber, int)> dfs, int depth)
     {
-        dfs.Add((this, depth));
-        if (!Value.HasValue)
+        if (Value.HasValue)
+            dfs.Add((this, depth));
+        else
         {
             One.Recurse(dfs, depth + 1);
             Two.Recurse(dfs, depth + 1);
@@ -51,28 +65,25 @@ internal class SnailFishNumber
     }
     internal void Reduce()
     {
-        var isChanged = false;
         start:
-        do
+        var dfs = new List<(SnailFishNumber, int)>();
+        this.Recurse(dfs, 0);
+        var toExplodeIndex = dfs.FindIndex(x => x.Item2 == 5);
+        if (toExplodeIndex > -1)
         {
-            isChanged = false;
+            var toExplode = dfs[toExplodeIndex].Item1.Parent;
+            var one = toExplode.One.Value.Value;
+            var two = toExplode.Two.Value.Value;
+            toExplode.Value = 0;
 
-            var dfs = new List<(SnailFishNumber, int)>();
-            this.Recurse(dfs, 0);
-            var toExplodeIndex = dfs.FindIndex(x => x.Item2 == 4);
-            if (toExplodeIndex > -1)
-            {
-                isChanged = true;
+            if (toExplodeIndex > 0)
+                dfs[toExplodeIndex - 1].Item1.Value += one;
+            if (toExplodeIndex < dfs.Count - 2)
+                dfs[toExplodeIndex + 2].Item1.Value += two;
 
-                var one = dfs[toExplodeIndex].Item1.One.Value.Value;
-                var two = dfs[toExplodeIndex].Item1.Two.Value.Value;
-                dfs[toExplodeIndex].Item1.Value = 0;
-                if (toExplodeIndex > 0)
-                    dfs[toExplodeIndex - 1].Item1.Value += one;
-                if (toExplodeIndex < dfs.Count - 1)
-                    dfs[toExplodeIndex + 1].Item1.Value += two;
-            }
-        } while (isChanged);
+            goto start;
+        }
+
 
         if (this.Split())
             goto start;
@@ -82,12 +93,14 @@ internal class SnailFishNumber
     {
         if (Value >= 10)
         {
-            One = new SnailFishNumber { Value = Value / 2 };
-            Two = new SnailFishNumber { Value = (int)Math.Ceiling(Value.Value / (decimal)2) };
+            One = new SnailFishNumber { Value = Value / 2, Parent = this };
+            Two = new SnailFishNumber { Value = (int)Math.Ceiling(Value.Value / (decimal)2), Parent = this };
             Value = null;
             return true;
         }
-        else 
+        else if (!Value.HasValue)
             return One.Split() || Two.Split();
+        else 
+            return false;
     }
 }
