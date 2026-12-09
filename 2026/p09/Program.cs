@@ -7,40 +7,40 @@ lines.Add(top);
 
 var directions = new[]
 {
-    new Point { Y = -1, X = 0, MustBeConnected = "F7|", Code = 1 },
-    new Point { Y = 0, X = 1,  MustBeConnected = "-7J", Code = 2 },
-    new Point { Y = 1, X = 0,  MustBeConnected = "JL|", Code = 4 },
-    new Point { Y = 0, X = -1, MustBeConnected = "-LF", Code = 8 },
+    new Point { Y = -1, X = 0, MustBeConnected = "┐┌│", Code = 1 },
+    new Point { Y = 0, X = 1,  MustBeConnected = "┐┘─", Code = 2 },
+    new Point { Y = 1, X = 0,  MustBeConnected = "┘└│", Code = 4 },
+    new Point { Y = 0, X = -1, MustBeConnected = "─└┌", Code = 8 },
 };
 
 var obstructedToDict = new Dictionary<int, char>
 {
-    { 3,    '7' },
-    { 6,    'J' },
-    { 12,   'L' },
-    { 9,    'F' },
-    { 10,   '|' },
-    { 5,    '-' },
+    { 3,    '┐' },
+    { 6,    '┘' },
+    { 12,   '└' },
+    { 9,    '┌' },
+    { 10,   '│' },
+    { 5,    '─' },
 };
 
 var mustBeConnectedToDict = new Dictionary<int, char>
 {
-    { 3,    'L' },
-    { 6,    'F' },
-    { 12,   '7' },
-    { 9,    'J' },
-    { 10,   '-' },
-    { 5,    '|' },
+    { 3,    '└' },
+    { 6,    '┌' },
+    { 12,   '┐' },
+    { 9,    '┘' },
+    { 10,   '─' },
+    { 5,    '│' },
 };
 
 var prices = new Dictionary<char, int>
 {
-    { '|', 2 },
-    { '-', 3 },
-    { 'F', 5 },
-    { '7', 7 },
-    { 'L', 11 },
-    { 'J', 13 },
+    { '│', 2 },
+    { '─', 3 },
+    { '┌', 5 },
+    { '┐', 7 },
+    { '└', 11 },
+    { '┘', 13 },
     { '.', 0 },
     { '#', 0 },
 };
@@ -60,10 +60,16 @@ void Flood()
     var dots = 0;
     for (var x = 1; x <= sizeX; x++)
         for (var y = 1; y <= sizeY; y++)
-            if ("|-JLF7".Contains(lines[y][x]) && colors[y][x] == 0)
+            if ("─│┐┘└┌".Contains(lines[y][x]) && colors[y][x] == 0)
             {
-                var isClosed = FloodWithColor(x, y, ++lastColorUsed);
-                if (isClosed)
+                var ends = FloodWithColor(x, y, ++lastColorUsed);
+                if (ends.Count == 2)
+                {
+                    // if ends are neighbors add 2 connections avoiding closing the loop of color lastColorUsed then deduce all
+                    
+
+                }
+                else
                     closed++;
             }
             else if (lines[y][x] == '.')
@@ -73,9 +79,9 @@ void Flood()
     Console.WriteLine($"total {lastColorUsed}, of them closed {closed}. Dots: {dots}");
 }
 
-bool FloodWithColor(int x, int y, int color)
+List<Point> FloodWithColor(int x, int y, int color)
 {
-    var isClosedLoop = true;
+    var ends = new List<Point>();
     
     var wave = new List<Point> { new Point { X = x, Y = y } };
     
@@ -91,14 +97,14 @@ bool FloodWithColor(int x, int y, int color)
             {
                 var nextP = new Point { X = p.X + d.X, Y = p.Y + d.Y };
                 if (lines[nextP.Y][nextP.X] == '.')
-                    isClosedLoop = false;
+                    ends.Add(nextP);
                 else if (colors[nextP.Y][nextP.X] == 0)
                     nextWave.Add(nextP);
             }
         }
         wave = nextWave;
     }
-    return isClosedLoop;
+    return ends;
 }
 
 void DeduceAll()
@@ -155,8 +161,6 @@ void SetCharAt(int x, int y, char c)
 void Print()
 {
     Console.OutputEncoding = System.Text.Encoding.UTF8;
-    var glyphs = new Dictionary<char, char> { { 'F', '┌' }, { '7', '┐' }, { 'L', '└' }, { 'J', '┘' }, { '|', '│' }, { '-', '─' } };
-
     ConsoleColor[] palette =
     [
         ConsoleColor.Red, ConsoleColor.Green, ConsoleColor.Yellow, ConsoleColor.Cyan, ConsoleColor.Magenta, ConsoleColor.Blue,
@@ -170,7 +174,7 @@ void Print()
             var color = colors[y][x];
             if (color > 0)
                 Console.ForegroundColor = palette[(color - 1) % palette.Length];
-            Console.Write(glyphs.GetValueOrDefault(lines[y][x], lines[y][x]));
+            Console.Write(lines[y][x]);
             Console.ResetColor();
         }
         Console.WriteLine();
