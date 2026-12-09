@@ -25,6 +25,12 @@ var glyphs = new Dictionary<char, int>
     { '│', Up + Down },
     { '─', Left + Right },
 };
+
+// key - 2 obstructing neighbors, value - char that goes between neighbors
+var obstructedToDict = glyphs.ToDictionary(kvp => (Up + Down + Left + Right - kvp.Value), kvp => kvp.Key);
+// key - 2 neighbors that need connecting to, value - char that connects them
+var mustBeConnectedToDict = glyphs.ToDictionary(kvp => kvp.Value, kvp => kvp.Key);
+
 var directions = new[]
 {
     new Point { Y = -1, X = 0,  Code = Up },
@@ -40,11 +46,11 @@ int Opposite(int toNum)
     return directions.First(x => x.X == from.X && x.Y == from.Y).Code;
 }
 foreach (var d in directions)
-    d.MustBeConnected = new string(glyphs.Keys.Where(k => (glyphs[k] & Opposite(d.Code)) == Opposite(d.Code)).ToArray());
-
-char ObstructedToDict(int code) => glyphs.First(kvp => kvp.Value == (Up + Down + Left + Right - code)).Key;
-
-var mustBeConnectedToDict = glyphs.ToDictionary(kvp => kvp.Value, kvp => kvp.Key);
+{
+    var oppositeDirection = Opposite(d.Code);
+    // list all chars that need connecting to, if moving in oppositeDirection 
+    d.MustBeConnected = new string(glyphs.Keys.Where(k => (glyphs[k] & oppositeDirection) == oppositeDirection).ToArray());
+}
 
 var colors = Enumerable.Range(0, sizeY + 2).Select(y => new int[sizeX + 2]).ToArray();
 Print();
@@ -71,7 +77,7 @@ bool Flood()
     var isChanged = false;
     for (var x = 1; x <= sizeX; x++)
         for (var y = 1; y <= sizeY; y++)
-            if ("─│┐┘└┌".Contains(lines[y][x]) && colors[y][x] == 0)
+            if (glyphs.Keys.Contains(lines[y][x]) && colors[y][x] == 0)
             {
                 var ends = FloodWithColor(x, y, ++lastColorUsed);
                 if (ends.Count == 2)
@@ -189,7 +195,7 @@ char Deduce(int x, int y, int? obstruction = null)
     if (obstruction.HasValue && !obstructed.Any(x => x.Code == obstruction.Value))
         obstructed.Add(directions.First(x => x.Code == obstruction.Value));
     if (obstructed.Count == 2)
-        return ObstructedToDict(obstructed.Sum(x => x.Code));
+        return obstructedToDict[obstructed.Sum(x => x.Code)];
     return '.';
 }
 
