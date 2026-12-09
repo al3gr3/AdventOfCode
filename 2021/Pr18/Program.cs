@@ -38,6 +38,7 @@ internal class SnailFishNumber
 
     internal SnailFishNumber Reduce()
     {
+
         var stripped = this.ToString();
         var countOfParentheses = 0;
         for (var i = 0; i < stripped.Length; i++)
@@ -48,12 +49,16 @@ internal class SnailFishNumber
                 countOfParentheses--;
             else if (countOfParentheses == 5)
             {
+                var j = stripped.IndexOf(']', i + 1);
+                var pair = stripped.Substring(i, j - i)
+                    .Split(',')
+                    .Select(x => int.Parse(x))
+                    .ToArray();
+
                 // explode
                 break;
             }
         }
-
-
     }
 
     internal bool Split()
@@ -68,6 +73,4 @@ internal class SnailFishNumber
         else 
             return One.Split() || Two.Split();
     }
-
-
 }
