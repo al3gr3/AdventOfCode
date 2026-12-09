@@ -3,6 +3,8 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.12.12405.243
 MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{3F9D1B84-6A27-4E5C-B0D3-81C4A7E92F16}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pr1", "Pr1\Pr1.csproj", "{21C60716-E965-4905-90A1-527ACEE2759B}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Pr2", "Pr2\Pr2.csproj", "{CEF41B51-8FBF-4B71-B9D8-F1508C4EBBB4}"
@@ -35,6 +37,10 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3F9D1B84-6A27-4E5C-B0D3-81C4A7E92F16}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F9D1B84-6A27-4E5C-B0D3-81C4A7E92F16}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F9D1B84-6A27-4E5C-B0D3-81C4A7E92F16}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F9D1B84-6A27-4E5C-B0D3-81C4A7E92F16}.Release|Any CPU.Build.0 = Release|Any CPU
 		{21C60716-E965-4905-90A1-527ACEE2759B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{21C60716-E965-4905-90A1-527ACEE2759B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{21C60716-E965-4905-90A1-527ACEE2759B}.Release|Any CPU.ActiveCfg = Release|Any CPU

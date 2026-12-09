@@ -13,59 +13,40 @@ for (var x = 0; x < width; x++)
         if (newPoses.All(p => Weight(p) > Weight(u)))
             result += Weight(u) + 1;
     }
-
 Console.WriteLine(result);
 
-class Point
+var colors = Enumerable.Range(0, height).Select(y => new int[width]).ToArray();
+Flood();
+void Flood()
 {
-    internal int X;
-    internal int Y;
+    var lastColorUsed = 0;
+    var sizes = new List<int>();
+    for (var x = 0; x < width; x++)
+        for (var y = 0; y < height; y++)
+            if (lines[y][x] != '9' && colors[y][x] == 0)
+                sizes.Add(FloodWithColor(x, y, ++lastColorUsed));
 
-    internal static Point[] OrtoDirections => new[]
-    {
-        new Point { Y = -1, X = 0 },
-        new Point { Y = 0, X = 1 },
-        new Point { Y = 1, X = 0 },
-        new Point { Y = 0, X = -1 },
-    };
-
-    internal static Point[] AllDirections => new[]
-    {
-        new Point { Y = 1, X = 0 },
-        new Point { Y = 1, X = 1 },
-        new Point { Y = 0, X = 1 },
-        new Point { Y = -1, X = 1 },
-        new Point { Y = -1, X = 0 },
-        new Point { Y = -1, X = -1 },
-        new Point { Y = 0, X = -1 },
-        new Point { Y = 1, X = -1 },
-    };
-
-    internal Point Add(Point point)
-    {
-        this.X += point.X;
-        this.Y += point.Y;
-        return this;
-    }
-
-    internal bool IsEqual(Point p) => this.X == p.X && this.Y == p.Y;
-
-    internal Point AddClone(Point point) => this.Clone().Add(point);
-
-    internal Point Clone() => new Point { X = this.X, Y = this.Y };
-
-    internal Point Multiply(int i)
-    {
-        this.X *= i;
-        this.Y *= i;
-        return this;
-    }
-
-    internal Point MultiplyClone(int i) => this.Clone().Multiply(i);
-
-    internal int Distance(Point u)
-    {
-        var diff = this.AddClone(u.MultiplyClone(-1));
-        return Math.Abs(diff.X) + Math.Abs(diff.Y);
-    }
+    Console.WriteLine(sizes.OrderDescending().Take(3).Product());
 }
+
+int FloodWithColor(int x, int y, int color)
+{
+    var queue = new Queue<Point>([new Point { X = x, Y = y }]);
+    var size = 1;
+    while (queue.TryDequeue(out var p))
+    {
+        colors[p.Y][p.X] = color;
+        var newPoses = Point.OrtoDirections.Select(x => p.AddClone(x)).Where(InBounds).ToArray();
+        foreach (var nextP in newPoses)
+        {
+            if (lines[nextP.Y][nextP.X] != '9' && colors[nextP.Y][nextP.X] == 0)
+            {
+                size++;
+                queue.Enqueue(nextP);
+            }
+                
+        }
+    }
+    return size;
+}
+
