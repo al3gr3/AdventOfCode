@@ -7,17 +7,19 @@
     .Replace('|', '│')
     .Replace('-', '─')).ToList();
 var sizeX = lines[0].Length - 2;
-var sizeY = lines.Count();
-var top = new string('#', sizeX + 2);
-lines.Insert(0, top);
-lines.Add(top);
+var sizeY = lines.Count;
+var border = new string('#', sizeX + 2);
+lines.Insert(0, border);
+lines.Add(border);
+
+const int Up = 1, Right = 2, Down = 4, Left = 8;
 
 var directions = new[]
 {
-    new Point { Y = -1, X = 0, MustBeConnected = "┐┌│", Code = 1 },
-    new Point { Y = 0, X = 1,  MustBeConnected = "┐┘─", Code = 2 },
-    new Point { Y = 1, X = 0,  MustBeConnected = "┘└│", Code = 4 },
-    new Point { Y = 0, X = -1, MustBeConnected = "─└┌", Code = 8 },
+    new Point { Y = -1, X = 0, MustBeConnected = "┐┌│", Code = Up },
+    new Point { Y = 0, X = 1,  MustBeConnected = "┐┘─", Code = Right },
+    new Point { Y = 1, X = 0,  MustBeConnected = "┘└│", Code = Down },
+    new Point { Y = 0, X = -1, MustBeConnected = "─└┌", Code = Left },
 };
 
 var obstructedToDict = new Dictionary<int, char>
@@ -58,8 +60,8 @@ Console.WriteLine(CountPrice());
 
 while (Flood())
 {
-        DeduceAll();
-        Print();
+    DeduceAll();
+    Print();
 }
 
 Print();
@@ -67,7 +69,8 @@ Console.WriteLine(CountPrice());
 
 bool Flood()
 {
-    colors = Enumerable.Range(0, sizeY + 2).Select(y => new int[sizeX + 2]).ToArray();
+    foreach (var row in colors)
+        Array.Clear(row);
     var lastColorUsed = 0;
     var closed = 0;
     var dots = 0;
@@ -83,30 +86,12 @@ bool Flood()
                     if (ends[0].IsNextTo(ends[1]))
                     {
                         isChanged = true;
+                        // the ends must not connect to each other (that would close the loop), so each is obstructed towards the other
                         if (ends[0].X == ends[1].X)
-                        {
-                            // vertical
-                            ends = ends.OrderBy(p => p.Y).ToList();
-                            var top = Deduce(ends[0].X, ends[0].Y, 4);
-                            if (top != '.')
-                                SetCharAt(ends[0].X, ends[0].Y, top);
-                            var bottom = Deduce(ends[1].X, ends[1].Y, 1);
-                            if (bottom != '.')
-                                SetCharAt(ends[1].X, ends[1].Y, bottom);
-                        }
+                            Separate(ends.OrderBy(p => p.Y).ToList(), Down, Up);
                         else
-                        {
-                            // horizontal
-                            ends = ends.OrderBy(p => p.X).ToList();
-                            var left = Deduce(ends[0].X, ends[0].Y, 2);
-                            if (left != '.')
-                                SetCharAt(ends[0].X, ends[0].Y, left);
-                            var right = Deduce(ends[1].X, ends[1].Y, 8);
-                            if (right != '.')
-                                SetCharAt(ends[1].X, ends[1].Y, right);
-                        }
+                            Separate(ends.OrderBy(p => p.X).ToList(), Right, Left);
                         twos++;
-                        // if ends are neighbors add 2 connections avoiding closing the loop of color lastColorUsed then deduce all
                     }
                 }
                 else
@@ -117,6 +102,19 @@ bool Flood()
 
     Console.WriteLine($"total {lastColorUsed}, of them closed {closed}. Dots: {dots}. Twos: {twos}");
     return isChanged;
+}
+
+void Separate(List<Point> ends, int firstObstruction, int secondObstruction)
+{
+    Resolve(ends[0], firstObstruction);
+    Resolve(ends[1], secondObstruction);
+}
+
+void Resolve(Point p, int obstruction)
+{
+    var deduced = Deduce(p.X, p.Y, obstruction);
+    if (deduced != '.')
+        SetCharAt(p.X, p.Y, deduced);
 }
 
 List<Point> FloodWithColor(int x, int y, int color)
