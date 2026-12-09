@@ -22,4 +22,8 @@ public class Point
     public string Name;
     public string MustBeConnected;
     public int Code;
+
+    public bool IsNextTo(Point point) =>
+        this.X == point.X && Math.Abs(this.Y - point.Y) == 1 ||
+        this.Y == point.Y && Math.Abs(this.X - point.X) == 1;
 }
