@@ -103,12 +103,9 @@ bool Flood()
 }
 
 // returns true if at least one of the ends was resolved
-bool Separate(List<Point> ends, int firstObstruction, int secondObstruction)
-{
-    var isFirstResolved = Resolve(ends[0], firstObstruction);
-    var isSecondResolved = Resolve(ends[1], secondObstruction);
-    return isFirstResolved || isSecondResolved;
-}
+// non-short-circuit "|" on purpose: both ends must be resolved, even if the first one already was
+bool Separate(List<Point> ends, int firstObstruction, int secondObstruction) =>
+    Resolve(ends[0], firstObstruction) | Resolve(ends[1], secondObstruction);
 
 bool Resolve(Point p, int obstruction)
 {
