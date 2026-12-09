@@ -22,9 +22,6 @@ int LowestRisk(int tiles)
 
     while (queue.TryDequeue(out var u, out var shortestPath))
     {
-        // a cheaper way to this cell was found after this entry was queued
-        if (shortestPath > dist[u.Y][u.X])
-            continue;
         var newPoses = Point.OrtoDirections.Select(x => u.AddClone(x)).Where(InBounds).ToArray();
         foreach (var v in newPoses)
         {
