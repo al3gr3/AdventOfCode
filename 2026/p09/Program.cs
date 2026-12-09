@@ -27,10 +27,10 @@ var glyphs = new Dictionary<char, int>
 };
 var directions = new[]
 {
-    new Point { Y = -1, X = 0, MustBeConnected = "┐┌│", Code = Up },
-    new Point { Y = 0, X = 1,  MustBeConnected = "┐┘─", Code = Right },
-    new Point { Y = 1, X = 0,  MustBeConnected = "┘└│", Code = Down },
-    new Point { Y = 0, X = -1, MustBeConnected = "─└┌", Code = Left },
+    new Point { Y = -1, X = 0,  Code = Up },
+    new Point { Y = 0, X = 1,   Code = Right },
+    new Point { Y = 1, X = 0,   Code = Down },
+    new Point { Y = 0, X = -1,  Code = Left },
 };
 
 int Opposite(int toNum)
@@ -39,18 +39,12 @@ int Opposite(int toNum)
     var from = new Point { Y = to.Y * -1, X = to.X * -1 };
     return directions.First(x => x.X == from.X && x.Y == from.Y).Code;
 }
+foreach (var d in directions)
+    d.MustBeConnected = new string(glyphs.Keys.Where(k => (glyphs[k] & Opposite(d.Code)) == Opposite(d.Code)).ToArray());
 
 char ObstructedToDict(int code) => glyphs.First(kvp => kvp.Value == (Up + Down + Left + Right - code)).Key;
 
-var mustBeConnectedToDict = new Dictionary<int, char>
-{
-    { Up + Right,       '└' },
-    { Right + Down,     '┌' },
-    { Down + Left,      '┐' },
-    { Left + Up,        '┘' },
-    { Left + Right,     '─' },
-    { Up + Down,        '│' },
-};
+var mustBeConnectedToDict = glyphs.ToDictionary(kvp => kvp.Value, kvp => kvp.Key);
 
 var colors = Enumerable.Range(0, sizeY + 2).Select(y => new int[sizeX + 2]).ToArray();
 Print();
@@ -128,7 +122,7 @@ List<Point> FloodWithColor(int x, int y, int color)
         foreach (var p in wave)
         {
             colors[p.Y][p.X] = color;
-            var bitMask = mustBeConnectedToDict.First(x => x.Value == lines[p.Y][p.X]).Key;
+            var bitMask = glyphs[lines[p.Y][p.X]];
             var dirs = directions.Where(x => (x.Code & bitMask) == x.Code).ToList();
             foreach (var d in dirs)
             {
