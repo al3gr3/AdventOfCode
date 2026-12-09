@@ -56,15 +56,10 @@ var colors = Enumerable.Range(0, sizeY + 2).Select(y => new int[sizeX + 2]).ToAr
 DeduceAll();
 Console.WriteLine(CountPrice());
 
-while (true)
+while (Flood())
 {
-    var isChanged = Flood();
-    if (isChanged)
-    {
         DeduceAll();
         Print();
-    }
-    else break;
 }
 
 Print();
