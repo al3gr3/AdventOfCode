@@ -45,29 +45,86 @@ var prices = new Dictionary<char, int>
     { '#', 0 },
 };
 
-var isChanged = false;
-do
-{
-    isChanged = false;
-
-    for (var x = 1; x <= sizeX; x++)
-        for (var y = 1; y <= sizeY; y++)
-        {
-            if (lines[y][x] == '.')
-            {
-                var deduce = Deduce(x, y);
-                if (deduce != '.')
-                {
-                    isChanged = true;
-                    SetCharAt(x, y, deduce);
-                }
-            }
-        }
-} while (isChanged);
-
-
+DeduceAll();
 Print();
 Console.WriteLine(CountPrice());
+
+while (lines.Any(x => x.Contains('.')))
+{
+
+}
+Print();
+Console.WriteLine(CountPrice());
+
+var colors = Enumerable.Range(0, sizeY + 2).Select(y => new int[sizeX + 2]).ToArray();
+void Flood()
+{
+    var isChanged = false;
+    do
+    {
+        isChanged = false;
+
+        for (var x = 1; x <= sizeX; x++)
+            for (var y = 1; y <= sizeY; y++)
+                if ("|-JLF7".Contains(lines[y][x]) && colors[y][x] == 0)
+                {
+                    isChanged = true;
+                    var isClosed = FloodWithColor(x, y, 1);
+                }
+
+    } while (isChanged);
+}
+
+bool FloodWithColor(int x, int y, int color)
+{
+    var isClosedLoop = true;
+    
+    var wave = new List<Point> { new Point { X = x, Y = y } };
+    
+    while (wave.Any())
+    {
+        var nextWave = new List<Point>();
+        foreach (var p in wave)
+        {
+            colors[p.Y][p.X] = color;
+            var bitMask = mustBeConnectedToDict.First(x => x.Value == lines[p.Y][p.X]).Key;
+            var dirs = directions.Where(x => (x.Code & bitMask) == x.Code).ToList();
+            foreach (var d in dirs)
+            {
+                var nextP = new Point { X = p.X + d.X, Y = p.Y + d.Y };
+                if (lines[nextP.Y][nextP.X] == '.')
+                    isClosedLoop = false;
+                else if (colors[nextP.Y][nextP.X] == 0)
+                    nextWave.Add(nextP);
+            }
+        }
+        wave = nextWave;
+    }
+    return isClosedLoop;
+}
+
+void DeduceAll()
+{
+    var isChanged = false;
+    do
+    {
+        isChanged = false;
+
+        for (var x = 1; x <= sizeX; x++)
+            for (var y = 1; y <= sizeY; y++)
+            {
+                if (lines[y][x] == '.')
+                {
+                    var deduce = Deduce(x, y);
+                    if (deduce != '.')
+                    {
+                        isChanged = true;
+                        SetCharAt(x, y, deduce);
+                    }
+                }
+            }
+    } while (isChanged);
+}
 
 long CountPrice()
 {
