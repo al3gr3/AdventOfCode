@@ -55,7 +55,11 @@ foreach (var d in directions)
 var colors = Enumerable.Range(0, sizeY + 2).Select(y => new int[sizeX + 2]).ToArray();
 Print();
 DeduceAll();
+Print();
+
 Console.WriteLine(CountPrice());
+Flood();
+Print();
 
 while (Flood())
 {
@@ -71,7 +75,6 @@ bool Flood()
     foreach (var row in colors)
         Array.Clear(row);
     var lastColorUsed = 0;
-    var closed = 0;
     var dots = 0;
     var twos = 0;
     var isChanged = false;
@@ -80,25 +83,20 @@ bool Flood()
             if (glyphs.Keys.Contains(lines[y][x]) && colors[y][x] == 0)
             {
                 var ends = FloodWithColor(x, y, ++lastColorUsed);
-                if (ends.Count == 2)
+                if (ends.Count == 2 && ends[0].IsNextTo(ends[1]))
                 {
-                    if (ends[0].IsNextTo(ends[1]))
-                    {
-                        // the ends must not connect to each other (that would close the loop), so each is obstructed towards the other
-                        var isSeparated = ends[0].X == ends[1].X
-                            ? Separate(ends.OrderBy(p => p.Y).ToList(), Down, Up)
-                            : Separate(ends.OrderBy(p => p.X).ToList(), Right, Left);
-                        isChanged |= isSeparated;
-                        twos++;
-                    }
+                    // the ends must not connect to each other (that would close the loop), so each is obstructed towards the other
+                    var isSeparated = ends[0].X == ends[1].X
+                        ? Separate(ends.OrderBy(p => p.Y).ToList(), Down, Up)
+                        : Separate(ends.OrderBy(p => p.X).ToList(), Right, Left);
+                    isChanged |= isSeparated;
+                    twos++;
                 }
-                else
-                    closed++;
             }
             else if (lines[y][x] == '.')
                 dots++;
 
-    Console.WriteLine($"total {lastColorUsed}, of them closed {closed}. Dots: {dots}. Twos: {twos}");
+    Console.WriteLine($"total {lastColorUsed}. Dots: {dots}. Twos: {twos}");
     return isChanged;
 }
 
@@ -113,6 +111,9 @@ bool Resolve(Point p, int obstruction)
     if (deduced == '.')
         return false;
     lines[p.Y][p.X] = deduced;
+    // mark as visited so the scan does not start a new chain here; -1 is not a real chain colour,
+    // and FloodWithColor (colors != color) walks through it into the chain it belongs to
+    colors[p.Y][p.X] = -1;
     return true;
 }
 
@@ -131,7 +132,7 @@ List<Point> FloodWithColor(int x, int y, int color)
             var nextP = new Point { X = p.X + d.X, Y = p.Y + d.Y };
             if (lines[nextP.Y][nextP.X] == '.')
                 ends.Add(nextP);
-            else if (colors[nextP.Y][nextP.X] == 0)
+            else if (colors[nextP.Y][nextP.X] != color)
                 queue.Enqueue(nextP);
         }
     }
@@ -195,6 +196,7 @@ char Deduce(int x, int y, int? obstruction = null)
 
 void Print()
 {
+    //return;
     Console.OutputEncoding = System.Text.Encoding.UTF8;
     ConsoleColor[] palette =
     [
