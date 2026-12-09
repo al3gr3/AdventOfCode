@@ -1,5 +1,9 @@
 ﻿var numbers = File.ReadAllLines("TextFile1.txt").Select(x => new SnailFishNumber(x)).ToArray();
 
+var s = new SnailFishNumber("[[[[4,3],4],4],[7,[[8,4],9]]]").Add(new SnailFishNumber("[1,1]"));
+s.Reduce();
+Console.WriteLine(s);
+
 internal class SnailFishNumber
 {
     public SnailFishNumber(string s)
@@ -36,30 +40,43 @@ internal class SnailFishNumber
     internal SnailFishNumber Add(SnailFishNumber two) => new() { One = this, Two = two };
     public override string ToString() => Value.HasValue ? Value.ToString() : $"[{One},{Two}]";
 
-    internal SnailFishNumber Reduce()
+    internal void Recurse(List<(SnailFishNumber, int)> dfs, int depth)
     {
-
-        var stripped = this.ToString();
-        var countOfParentheses = 0;
-        for (var i = 0; i < stripped.Length; i++)
+        dfs.Add((this, depth));
+        if (!Value.HasValue)
         {
-            if (stripped[i] == '[')
-                countOfParentheses++;
-            else if (stripped[i] == ']')
-                countOfParentheses--;
-            else if (countOfParentheses == 5)
-            {
-                var j = stripped.IndexOf(']', i + 1);
-                var pair = stripped.Substring(i, j - i)
-                    .Split(',')
-                    .Select(x => int.Parse(x))
-                    .ToArray();
-
-                // explode
-                break;
-            }
+            One.Recurse(dfs, depth + 1);
+            Two.Recurse(dfs, depth + 1);
         }
     }
+    internal void Reduce()
+    {
+        var isChanged = false;
+        start:
+        do
+        {
+            isChanged = false;
+
+            var dfs = new List<(SnailFishNumber, int)>();
+            this.Recurse(dfs, 0);
+            var toExplodeIndex = dfs.FindIndex(x => x.Item2 == 4);
+            if (toExplodeIndex > -1)
+            {
+                isChanged = true;
+
+                var one = dfs[toExplodeIndex].Item1.One.Value.Value;
+                var two = dfs[toExplodeIndex].Item1.Two.Value.Value;
+                dfs[toExplodeIndex].Item1.Value = 0;
+                if (toExplodeIndex > 0)
+                    dfs[toExplodeIndex - 1].Item1.Value += one;
+                if (toExplodeIndex < dfs.Count - 1)
+                    dfs[toExplodeIndex + 1].Item1.Value += two;
+            }
+        } while (isChanged);
+
+        if (this.Split())
+            goto start;
+     }
 
     internal bool Split()
     {
