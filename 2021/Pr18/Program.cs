@@ -1,11 +1,11 @@
-﻿var numbers = File.ReadAllLines("TextFile1.txt");
+﻿var numbers = File.ReadAllLines("TextFile1.txt").Select(x => new SnailFishNumber(x)).ToArray();
 
-var sum = new SnailFishNumber(numbers[0]);
+var sum = numbers[0];
 foreach(var number in numbers.Skip(1))
-    sum = sum.Add(new SnailFishNumber(number));
+    sum = sum.Add(number);
 Console.WriteLine(sum.Magnitude);
 
-var max = numbers.SelectMany((a, i) => numbers.Where((b, j) => i != j), (a, b) => (a, b)).Max(p => new SnailFishNumber(p.a).Add(new SnailFishNumber(p.b)).Magnitude);
+var max = numbers.SelectMany((a, i) => numbers.Where((b, j) => i != j), (a, b) => (a, b)).Max(p => p.a.Add(p.b).Magnitude);
 Console.WriteLine(max);
 
 internal class SnailFishNumber
@@ -45,7 +45,11 @@ internal class SnailFishNumber
 
     internal SnailFishNumber Add(SnailFishNumber two)
     {
-        var newNumber = new SnailFishNumber() { One = this, Two = two };
+        var newNumber = new SnailFishNumber
+        { 
+            One = new SnailFishNumber(this.ToString()), 
+            Two = new SnailFishNumber(two.ToString()) 
+        };
         newNumber.One.Parent = newNumber;
         newNumber.Two.Parent = newNumber;
         newNumber.Reduce();
