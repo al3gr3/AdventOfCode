@@ -54,14 +54,14 @@ internal class SnailFishNumber
     }
     public override string ToString() => Value.HasValue ? Value.ToString() : $"[{One},{Two}]";
 
-    private void Recurse(List<(SnailFishNumber Node, int Depth, SnailFishNumber Parent)> dfs, int depth, SnailFishNumber parent = null)
+    // all nodes in depth-first order: a pair is followed by its two children
+    private void Recurse(List<(SnailFishNumber Node, int Depth)> dfs, int depth)
     {
-        if (Value.HasValue)
-            dfs.Add((this, depth, parent));
-        else
+        dfs.Add((this, depth));
+        if (!Value.HasValue)
         {
-            One.Recurse(dfs, depth + 1, this);
-            Two.Recurse(dfs, depth + 1, this);
+            One.Recurse(dfs, depth + 1);
+            Two.Recurse(dfs, depth + 1);
         }
     }
     internal void Reduce()
@@ -72,24 +72,25 @@ internal class SnailFishNumber
 
     private bool Explode()
     {
-        var dfs = new List<(SnailFishNumber Node, int Depth, SnailFishNumber Parent)>();
+        var dfs = new List<(SnailFishNumber Node, int Depth)>();
         this.Recurse(dfs, 0);
-        var toExplodeIndex = dfs.FindIndex(x => x.Depth == 5);
+        // a pair nested inside four pairs; its two children are always regular numbers
+        var toExplodeIndex = dfs.FindIndex(x => x.Depth == 4 && !x.Node.Value.HasValue);
         if (toExplodeIndex < 0)
             return false;
 
-        var toExplode = dfs[toExplodeIndex].Parent;
-        var one = toExplode.One.Value.Value;
-        var two = toExplode.Two.Value.Value;
+        var toExplode = dfs[toExplodeIndex].Node;
+        // the children are right after the pair: the closest regular numbers outside it are before it and after them
+        var left = dfs.FindLastIndex(toExplodeIndex - 1, x => x.Node.Value.HasValue);
+        var right = dfs.FindIndex(toExplodeIndex + 3, x => x.Node.Value.HasValue);
+        if (left >= 0)
+            dfs[left].Node.Value += toExplode.One.Value;
+        if (right >= 0)
+            dfs[right].Node.Value += toExplode.Two.Value;
+
         toExplode.Value = 0;
         toExplode.One = null;
         toExplode.Two = null;
-
-        if (toExplodeIndex > 0)
-            dfs[toExplodeIndex - 1].Node.Value += one;
-        if (toExplodeIndex < dfs.Count - 2)
-            dfs[toExplodeIndex + 2].Node.Value += two;
-
         return true;
     }
 
