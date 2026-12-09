@@ -2,20 +2,22 @@
 var height = lines.Length;
 var width = lines.First().Length;
 
-var dist = Enumerable.Range(1, height).Select(x => Enumerable.Range(1, width).Select(c => int.MaxValue).ToArray()).ToArray();
-var queue = Enumerable.Range(0, height).SelectMany(y => Enumerable.Range(0, width).Select(x => new Point { X = x, Y = y })).ToList();
+Console.WriteLine(LowestRisk(1));
+Console.WriteLine(LowestRisk(5));
 
-var start = new Point { X = 0, Y = 0 };
-var end = new Point { X = width - 1, Y = height - 1 };
-Dijkstra();
-
-Console.WriteLine(dist[end.Y][end.X]);
-
-bool InBounds(Point p) => 0 <= p.X && p.X < width && 0 <= p.Y && p.Y < height;
-
-void Dijkstra()
+// the cave is the input tiled tiles x tiles times, each tile step to the right/down adds 1 to the risk
+int LowestRisk(int tiles)
 {
-    dist[start.Y][start.X] = 0;
+    var totalHeight = height * tiles;
+    var totalWidth = width * tiles;
+
+    int Weight(Point p) => (int.Parse("" + lines[p.Y % height][p.X % width]) + p.Y / height + p.X / width - 1) % 9 + 1;
+    bool InBounds(Point p) => 0 <= p.X && p.X < totalWidth && 0 <= p.Y && p.Y < totalHeight;
+
+    var dist = Enumerable.Range(0, totalHeight).Select(y => Enumerable.Repeat(int.MaxValue, totalWidth).ToArray()).ToArray();
+    var queue = Enumerable.Range(0, totalHeight).SelectMany(y => Enumerable.Range(0, totalWidth).Select(x => new Point { X = x, Y = y })).ToList();
+
+    dist[0][0] = 0;
 
     while (queue.Any())
     {
@@ -31,13 +33,15 @@ void Dijkstra()
             var v = queue.FirstOrDefault(x => x.IsEqual(newPos));
             if (v != null)
             {
-                var alt = dist[u.Y][u.X] + int.Parse("" + lines[v.Y][v.X]);
+                var alt = dist[u.Y][u.X] + Weight(v);
 
                 if (alt < dist[v.Y][v.X])
                     dist[v.Y][v.X] = alt;
             }
         }
     }
+
+    return dist[totalHeight - 1][totalWidth - 1];
 }
 
 class Point
