@@ -27,6 +27,23 @@ for (var i = 1; i < numbers.Length; i++)
     }
 }
 
+for (var i = 1; i < numbers.Length; i++)
+{
+    var stepNumbers = numbers.Take(i).ToHashSet();
+    var winning = cards.Where(x => IsWinning(x, stepNumbers)).ToList();
+    if (winning.Any())
+    {
+        foreach(var w in winning)
+            cards.Remove(w);
+        if (!cards.Any())
+        {
+            var unmarked = winning.First().Except(numbers.Take(i)).ToList();
+            Console.WriteLine(unmarked.Sum(x => int.Parse(x)) * int.Parse(numbers[i - 1]));
+            break;
+        }
+    }
+}
+
 bool IsWinning(List<string> card, HashSet<string> stepNumbers)
 {
     for (var j = 0; j < 5; j++)
