@@ -25,7 +25,7 @@ void Flood()
         for (var y = 0; y < height; y++)
             if (lines[y][x] != '9' && colors[y][x] == 0)
                 sizes.Add(FloodWithColor(x, y, ++lastColorUsed));
-
+    
     Console.WriteLine(sizes.OrderDescending().Take(3).Product());
 }
 
@@ -39,7 +39,7 @@ int FloodWithColor(int x, int y, int color)
         var newPoses = Point.OrtoDirections.Select(x => p.AddClone(x)).Where(InBounds).ToArray();
         foreach (var nextP in newPoses)
         {
-            if (lines[nextP.Y][nextP.X] != '9' && colors[nextP.Y][nextP.X] == 0)
+            if (lines[nextP.Y][nextP.X] != '9' && colors[nextP.Y][nextP.X] == 0 && !queue.Any(x => x.IsEqual(nextP)))
             {
                 size++;
                 queue.Enqueue(nextP);
