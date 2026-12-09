@@ -1,4 +1,4 @@
-﻿var lines = File.ReadAllLines("TextFile1.txt")
+﻿var rows = File.ReadAllLines("TextFile1.txt")
     .Select(x => $"#{x}#"
     .Replace('F', '┌')
     .Replace('7', '┐')
@@ -6,11 +6,13 @@
     .Replace('J', '┘')
     .Replace('|', '│')
     .Replace('-', '─')).ToList();
-var sizeX = lines[0].Length - 2;
-var sizeY = lines.Count;
+var sizeX = rows[0].Length - 2;
+var sizeY = rows.Count;
 var border = new string('#', sizeX + 2);
-lines.Insert(0, border);
-lines.Add(border);
+rows.Insert(0, border);
+rows.Add(border);
+
+var lines = rows.Select(x => x.ToCharArray()).ToArray();
 
 const int Up = 1, Right = 2, Down = 4, Left = 8;
 
@@ -24,37 +26,26 @@ var directions = new[]
 
 var obstructedToDict = new Dictionary<int, char>
 {
-    { 3,    '┐' },
-    { 6,    '┘' },
-    { 12,   '└' },
-    { 9,    '┌' },
-    { 10,   '│' },
-    { 5,    '─' },
+    { Up + Right,       '┐' },
+    { Right + Down,     '┘' },
+    { Down + Left,      '└' },
+    { Left + Up,        '┌' },
+    { Left + Right,     '│' },
+    { Up + Down,        '─' },
 };
 
 var mustBeConnectedToDict = new Dictionary<int, char>
 {
-    { 3,    '└' },
-    { 6,    '┌' },
-    { 12,   '┐' },
-    { 9,    '┘' },
-    { 10,   '─' },
-    { 5,    '│' },
+    { Up + Right,       '└' },
+    { Right + Down,     '┌' },
+    { Down + Left,      '┐' },
+    { Left + Up,        '┘' },
+    { Left + Right,     '─' },
+    { Up + Down,        '│' },
 };
 
-var prices = new Dictionary<char, int>
-{
-    { '│', 2 },
-    { '─', 3 },
-    { '┌', 5 },
-    { '┐', 7 },
-    { '└', 11 },
-    { '┘', 13 },
-    { '.', 0 },
-    { '#', 0 },
-};
 var colors = Enumerable.Range(0, sizeY + 2).Select(y => new int[sizeX + 2]).ToArray();
-
+Print();
 DeduceAll();
 Console.WriteLine(CountPrice());
 
@@ -114,7 +105,7 @@ void Resolve(Point p, int obstruction)
 {
     var deduced = Deduce(p.X, p.Y, obstruction);
     if (deduced != '.')
-        SetCharAt(p.X, p.Y, deduced);
+        lines[p.Y][p.X] = deduced;
 }
 
 List<Point> FloodWithColor(int x, int y, int color)
@@ -161,7 +152,7 @@ void DeduceAll()
                     if (deduce != '.')
                     {
                         isChanged = true;
-                        SetCharAt(x, y, deduce);
+                        lines[y][x] = deduce;
                     }
                 }
             }
@@ -170,6 +161,17 @@ void DeduceAll()
 
 long CountPrice()
 {
+    var prices = new Dictionary<char, int>
+    {
+        { '│', 2 },
+        { '─', 3 },
+        { '┌', 5 },
+        { '┐', 7 },
+        { '└', 11 },
+        { '┘', 13 },
+        { '.', 0 },
+        { '#', 0 },
+    };
     var result = 0L;
     for (var x = 1; x <= sizeX; x++)
         for (var y = 1; y <= sizeY; y++)
@@ -191,13 +193,6 @@ char Deduce(int x, int y, int? obstruction = null)
     return '.';
 }
 
-void SetCharAt(int x, int y, char c)
-{
-    var charArr = lines[y].ToCharArray();
-    charArr[x] = c;
-    lines[y] = new string(charArr);
-}
-
 void Print()
 {
     Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -207,7 +202,7 @@ void Print()
         ConsoleColor.DarkRed, ConsoleColor.DarkGreen, ConsoleColor.DarkYellow, ConsoleColor.DarkCyan, ConsoleColor.DarkMagenta,
     ];
 
-    for (var y = 0; y < lines.Count; y++)
+    for (var y = 0; y < lines.Length; y++)
     {
         for (var x = 0; x < lines[y].Length; x++)
         {
