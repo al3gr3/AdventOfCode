@@ -1,13 +1,12 @@
-﻿var numbers = File.ReadAllLines("TextFile1.txt").Select(x => new SnailFishNumber(x)).ToArray();
+﻿var numbers = File.ReadAllLines("TextFile1.txt");
 
-var sum = numbers[0];
+var sum = new SnailFishNumber(numbers[0]);
 foreach(var number in numbers.Skip(1))
-{
-    sum = sum.Add(number);
-    sum.Reduce();
-}
-
+    sum = sum.Add(new SnailFishNumber(number));
 Console.WriteLine(sum.Magnitude);
+
+var max = numbers.SelectMany((a, i) => numbers.Where((b, j) => i != j), (a, b) => (a, b)).Max(p => new SnailFishNumber(p.a).Add(new SnailFishNumber(p.b)).Magnitude);
+Console.WriteLine(max);
 
 internal class SnailFishNumber
 {
@@ -49,11 +48,12 @@ internal class SnailFishNumber
         var newNumber = new SnailFishNumber() { One = this, Two = two };
         newNumber.One.Parent = newNumber;
         newNumber.Two.Parent = newNumber;
+        newNumber.Reduce();
         return newNumber;
     }
     public override string ToString() => Value.HasValue ? Value.ToString() : $"[{One},{Two}]";
 
-    internal void Recurse(List<(SnailFishNumber, int)> dfs, int depth)
+    private void Recurse(List<(SnailFishNumber, int)> dfs, int depth)
     {
         if (Value.HasValue)
             dfs.Add((this, depth));
@@ -83,7 +83,6 @@ internal class SnailFishNumber
 
             goto start;
         }
-
 
         if (this.Split())
             goto start;
