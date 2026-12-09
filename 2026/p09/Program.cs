@@ -119,27 +119,21 @@ bool Resolve(Point p, int obstruction)
 List<Point> FloodWithColor(int x, int y, int color)
 {
     var ends = new List<Point>();
+    var queue = new Queue<Point>([new Point { X = x, Y = y }]);
     
-    var wave = new List<Point> { new Point { X = x, Y = y } };
-    
-    while (wave.Any())
+    while (queue.TryDequeue(out var p))
     {
-        var nextWave = new List<Point>();
-        foreach (var p in wave)
+        colors[p.Y][p.X] = color;
+        var bitMask = glyphs[lines[p.Y][p.X]];
+        var dirs = directions.Where(x => (x.Code & bitMask) == x.Code).ToList();
+        foreach (var d in dirs)
         {
-            colors[p.Y][p.X] = color;
-            var bitMask = glyphs[lines[p.Y][p.X]];
-            var dirs = directions.Where(x => (x.Code & bitMask) == x.Code).ToList();
-            foreach (var d in dirs)
-            {
-                var nextP = new Point { X = p.X + d.X, Y = p.Y + d.Y };
-                if (lines[nextP.Y][nextP.X] == '.')
-                    ends.Add(nextP);
-                else if (colors[nextP.Y][nextP.X] == 0)
-                    nextWave.Add(nextP);
-            }
+            var nextP = new Point { X = p.X + d.X, Y = p.Y + d.Y };
+            if (lines[nextP.Y][nextP.X] == '.')
+                ends.Add(nextP);
+            else if (colors[nextP.Y][nextP.X] == 0)
+                queue.Enqueue(nextP);
         }
-        wave = nextWave;
     }
     return ends;
 }
