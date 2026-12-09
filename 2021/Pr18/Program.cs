@@ -43,12 +43,13 @@ internal class SnailFishNumber
     internal SnailFishNumber One, Two, Parent;
     internal int Magnitude => Value ?? One.Magnitude * 3 + Two.Magnitude * 2;
 
+    private SnailFishNumber Clone() => new SnailFishNumber(this.ToString());
     internal SnailFishNumber Add(SnailFishNumber two)
     {
         var newNumber = new SnailFishNumber
         { 
-            One = new SnailFishNumber(this.ToString()), 
-            Two = new SnailFishNumber(two.ToString()) 
+            One = this.Clone(), 
+            Two = two.Clone(),
         };
         newNumber.One.Parent = newNumber;
         newNumber.Two.Parent = newNumber;
@@ -79,6 +80,8 @@ internal class SnailFishNumber
             var one = toExplode.One.Value.Value;
             var two = toExplode.Two.Value.Value;
             toExplode.Value = 0;
+            toExplode.One = null;
+            toExplode.Two = null;
 
             if (toExplodeIndex > 0)
                 dfs[toExplodeIndex - 1].Item1.Value += one;
