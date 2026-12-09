@@ -60,7 +60,7 @@ Console.WriteLine(CountPrice());
 while (Flood())
 {
     DeduceAll();
-    //Print();
+    Print();
 }
 
 Print();
@@ -84,12 +84,11 @@ bool Flood()
                 {
                     if (ends[0].IsNextTo(ends[1]))
                     {
-                        isChanged = true;
                         // the ends must not connect to each other (that would close the loop), so each is obstructed towards the other
-                        if (ends[0].X == ends[1].X)
-                            Separate(ends.OrderBy(p => p.Y).ToList(), Down, Up);
-                        else
-                            Separate(ends.OrderBy(p => p.X).ToList(), Right, Left);
+                        var isSeparated = ends[0].X == ends[1].X
+                            ? Separate(ends.OrderBy(p => p.Y).ToList(), Down, Up)
+                            : Separate(ends.OrderBy(p => p.X).ToList(), Right, Left);
+                        isChanged |= isSeparated;
                         twos++;
                     }
                 }
@@ -103,17 +102,21 @@ bool Flood()
     return isChanged;
 }
 
-void Separate(List<Point> ends, int firstObstruction, int secondObstruction)
+// returns true if at least one of the ends was resolved
+bool Separate(List<Point> ends, int firstObstruction, int secondObstruction)
 {
-    Resolve(ends[0], firstObstruction);
-    Resolve(ends[1], secondObstruction);
+    var isFirstResolved = Resolve(ends[0], firstObstruction);
+    var isSecondResolved = Resolve(ends[1], secondObstruction);
+    return isFirstResolved || isSecondResolved;
 }
 
-void Resolve(Point p, int obstruction)
+bool Resolve(Point p, int obstruction)
 {
     var deduced = Deduce(p.X, p.Y, obstruction);
-    if (deduced != '.')
-        lines[p.Y][p.X] = deduced;
+    if (deduced == '.')
+        return false;
+    lines[p.Y][p.X] = deduced;
+    return true;
 }
 
 List<Point> FloodWithColor(int x, int y, int color)
