@@ -31,7 +31,7 @@ void Dijkstra()
             var v = queue.FirstOrDefault(x => x.IsEqual(newPos));
             if (v != null)
             {
-                var alt = dist[u.Y][u.X] + int.Parse("" + lines[u.Y][u.X]);
+                var alt = dist[u.Y][u.X] + int.Parse("" + lines[v.Y][v.X]);
 
                 if (alt < dist[v.Y][v.X])
                     dist[v.Y][v.X] = alt;
