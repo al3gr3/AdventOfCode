@@ -42,7 +42,7 @@ static int[][] FillDistances(string[] lines, int width)
     return distances;
 }
 
-long SolveMaze2(string maze)
+static long SolveMaze2(string maze)
 {
     var lines = maze.Split('\n', StringSplitOptions.RemoveEmptyEntries);
     var width = lines[0].Length;
@@ -51,35 +51,31 @@ long SolveMaze2(string maze)
 
     var visited = new HashSet<string>();
     var distances = FillDistances(lines, width);
-    var wave = new List<List<Point>>(){ robots};
-    var steps = 0;
-    while (wave.Any())
+    var queue = new PriorityQueue<(List<Point> Tuple, int Step), int>();
+    queue.Enqueue((robots, 0), 0);
+    while (queue.TryDequeue(out var entry, out int priority))
     {
-        steps++;
-        var newWave = new List<List<Point>>();
-        foreach (var tuple in wave)
+        foreach (var d in Point.OrtoDirections)
         {
-            foreach (var d in Point.OrtoDirections)
+            var newTuple = entry.Tuple.Select(robot =>
             {
-                var newTuple = tuple.Select(robot =>
+                var newp = robot.CloneAdd(d);
+                return lines[newp.Y][newp.X] == '#' ? robot.Clone() : newp;
+            }).ToList();
+
+            var s = string.Join('|', newTuple.Select(x => x.ToString()).ToArray());
+
+            if (!visited.Contains(s))
+            {
+                queue.Enqueue((newTuple, entry.Step + 1), newTuple.Sum(x => distances[x.Y][x.X]));
+                visited.Add(s);
+                if (newTuple.All(newp => lines[newp.Y][newp.X] == 'S'))
                 {
-                    var newp = robot.CloneAdd(d);
-                    return lines[newp.Y][newp.X] == '#' ? robot.Clone() : newp;
-                }).ToList();
-                var s = string.Join('|', newTuple.Select(x => x.ToString()).ToArray());
-                if (!visited.Contains(s))
-                {
-                    newWave.Add(newTuple);
-                    visited.Add(s);
-                    if (newTuple.All(newp => lines[newp.Y][newp.X] == 'S'))
-                    {
-                        Console.WriteLine(steps);
-                        return steps;
-                    }
+                    Console.WriteLine(entry.Step + 1);
+                    return entry.Step + 1;
                 }
             }
         }
-        wave = newWave.OrderBy(tuple => tuple.Select((r, i) => distances[r.Y][r.X]).Max()).ToList();
     }
     return long.MaxValue;
 }
