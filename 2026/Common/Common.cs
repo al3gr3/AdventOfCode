@@ -23,6 +23,25 @@ public class Point
     public string MustBeConnected;
     public int Code;
 
+    public Point() { }
+    public Point(int x, int y)
+    {
+        X = x;
+        Y = y;
+    }
+
+    public const int Up = 1, Right = 2, Down = 4, Left = 8;
+
+    public static Point[] OrtoDirections => new[]
+    {
+        new Point { Y = -1, X = 0,  Code = Up },
+        new Point { Y = 0, X = 1,   Code = Right },
+        new Point { Y = 1, X = 0,   Code = Down },
+        new Point { Y = 0, X = -1,  Code = Left },
+    };
+
+    public Point CloneAdd(Point p) => new Point(p.X + this.X, p.Y + this.Y);
+
     public bool IsNextTo(Point point) =>
         this.X == point.X && Math.Abs(this.Y - point.Y) == 1 ||
         this.Y == point.Y && Math.Abs(this.X - point.X) == 1;

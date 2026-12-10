@@ -1,0 +1,33 @@
+﻿var lines = File.ReadAllLines("TextFile1.txt");
+var width = lines[0].Length;
+var robots = new List<Point>();
+for (var x = 0; x < width; x++)
+    for (var y = 0; y < lines.Length; y++)
+        if (lines[y][x] == '@')
+            robots.Add(new Point(x, y));
+var visited = Enumerable.Range(0, lines.Length).Select(x => new int[width]).ToArray();
+
+var wave = robots;
+var steps = 0;
+var result = 1;
+while (wave.Any())
+{
+    steps++;
+    var newWave = new List<Point>();
+    foreach(var robot in wave)
+    {
+        foreach (var d in Point.OrtoDirections)
+        {
+            var newp = robot.CloneAdd(d);
+            if (lines[newp.Y][newp.X] != '#' && visited[newp.Y][newp.X] == 0)
+            {
+                newWave.Add(newp);
+                visited[newp.Y][newp.X] = 1;
+                if (lines[newp.Y][newp.X] == 'S')
+                    result = steps;
+            }
+        }
+    }
+    wave = newWave;
+}
+Console.WriteLine(result);
