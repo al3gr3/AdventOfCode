@@ -6,26 +6,18 @@ internal class SnailFishNumber
 {
     public static SnailFishNumber Parse(string s) =>
         FindAction(s, "*+", Parse) ??
-        (
-            s.StartsWith("(")
-                ? Parse(s.Substring(1, s.Length - 2))
-                : new SnailFishNumber
-                {
-                    Value = long.Parse(s),
-                }
-        );
+        ParseLeaf(s, Parse);
 
     internal static SnailFishNumber Parse2(string s) =>
         FindAction(s, "*", Parse2) ??
         FindAction(s, "+", Parse2) ??
-        (
-            s.StartsWith("(")
-                ? Parse2(s.Substring(1, s.Length - 2))
-                : new SnailFishNumber
-                {
-                    Value = long.Parse(s),
-                }
-        );
+        ParseLeaf(s, Parse2);
+
+    // no operator outside of parentheses: either a parenthesised expression or a plain number
+    private static SnailFishNumber ParseLeaf(string s, Func<string, SnailFishNumber> recurse) =>
+        s.StartsWith("(")
+            ? recurse(s.Substring(1, s.Length - 2))
+            : new SnailFishNumber { Value = long.Parse(s) };
 
     private static SnailFishNumber FindAction(string s, string action, Func<string, SnailFishNumber> recurse)
     {
