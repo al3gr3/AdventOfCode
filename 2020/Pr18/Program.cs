@@ -1,7 +1,6 @@
 ﻿var numbers = File.ReadAllLines("TextFile1.txt").Select(x => x.Replace(" ", "")).ToArray();
 Console.WriteLine(numbers.Sum(number => SnailFishNumber.Parse(number).Calculate()));
-//foreach(var number in numbers)
-//    Console.WriteLine(new SnailFishNumber(number).Calculate());
+Console.WriteLine(numbers.Sum(number => SnailFishNumber.Parse2(number).Calculate()));
 
 internal class SnailFishNumber
 {
@@ -29,6 +28,39 @@ internal class SnailFishNumber
         {
             Value = long.Parse(s),
         };
+    }
+
+    internal static SnailFishNumber Parse2(string s) =>
+        FindAction(s, '*') ??
+        FindAction(s, '+') ??
+        (
+            s.StartsWith("(")
+                ? Parse2(s.Substring(1, s.Length - 2))
+                : new SnailFishNumber
+                {
+                    Value = long.Parse(s),
+                }
+        );
+
+    private static SnailFishNumber FindAction(string s, char action)
+    {
+        var countOfParentheses = 0;
+        for (var i = 0; i < s.Length; i++)
+        {
+            if (s[i] == '(')
+                countOfParentheses++;
+            else if (s[i] == ')')
+                countOfParentheses--;
+            else if (s[i] == action && countOfParentheses == 0)
+                return new SnailFishNumber
+                {
+                    One = Parse2(s.Substring(0, i)),
+                    Two = Parse2(s.Substring(i + 1)),
+                    Action = action,
+                };
+        }
+
+        return null;
     }
 
     internal long? Value;
