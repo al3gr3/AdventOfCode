@@ -40,9 +40,13 @@ public class Point
         new Point { Y = 0, X = -1,  Code = Left },
     };
 
-    public Point CloneAdd(Point p) => new Point(p.X + this.X, p.Y + this.Y);
+    public Point CloneAdd(Point p) => new(p.X + this.X, p.Y + this.Y);
 
     public bool IsNextTo(Point point) =>
         this.X == point.X && Math.Abs(this.Y - point.Y) == 1 ||
         this.Y == point.Y && Math.Abs(this.X - point.X) == 1;
+
+    public Point Clone() => CloneAdd(new Point());
+
+    public override string ToString() => $"{X},{Y}";
 }
