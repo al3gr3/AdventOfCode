@@ -1,29 +1,34 @@
-var numbers = File.ReadAllText("TextFile1.txt").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(int.Parse).ToArray();
-var position = 0;
-var root = Node.Parse(numbers, ref position);
-Console.WriteLine(root.SumMetadata());
-Console.WriteLine(root.Value());
+var text = File.ReadAllText("TextFile1.txt").Split(' ').Select(int.Parse).ToArray();
+var nodes = new List<Node>();
+var root = new Node();
+Recurse(0, root);
+Console.WriteLine(root.CountMetas());
+
+int Recurse(int pos, Node parent)
+{
+    var me = new Node();
+    parent.Children.Add(me);
+    var amountOfChildren = text[pos];
+    var amountOfMetas = text[pos + 1];
+    var nextpos = pos + 2;
+    for (var i = 0; i < amountOfChildren; i++)
+    {
+        nextpos = Recurse(nextpos, me);
+    }
+    me.Metas = text.Skip(nextpos).Take(amountOfMetas).ToList();
+    return nextpos + amountOfMetas;
+}
 
 internal class Node
 {
-    public required List<Node> Children { get; init; }
-    public required int[] Metadata { get; init; }
-
-    public static Node Parse(int[] numbers, ref int position)
+    internal Node()
     {
-        var childCount = numbers[position++];
-        var metadataCount = numbers[position++];
-        var children = new List<Node>();
-        for (var i = 0; i < childCount; i++)
-            children.Add(Parse(numbers, ref position));
-        var metadata = numbers[position..(position + metadataCount)];
-        position += metadataCount;
-        return new Node { Children = children, Metadata = metadata };
+        Children = [];
+        Metas = [];
     }
 
-    public int SumMetadata() => Metadata.Sum() + Children.Sum(child => child.SumMetadata());
+    internal int CountMetas() => this.Metas.Sum() + this.Children.Sum(x => x.CountMetas());
 
-    public int Value() => Children.Count == 0
-        ? Metadata.Sum()
-        : Metadata.Where(m => m >= 1 && m <= Children.Count).Sum(m => Children[m - 1].Value());
+    internal List<Node> Children;
+    internal List<int> Metas;
 }
