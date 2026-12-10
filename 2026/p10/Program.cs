@@ -47,13 +47,13 @@ static long SolveMaze2(string maze)
     var lines = maze.Split('\n', StringSplitOptions.RemoveEmptyEntries);
     var width = lines[0].Length;
     var robots = FindRobots(lines, width);
-    var finishes = FindRobots(lines, width, 'S');
 
-    var visited = new HashSet<string>();
+    // best known number of steps to reach each combination of robot positions
+    var best = new Dictionary<string, int>();
     var distances = FillDistances(lines, width);
     var queue = new PriorityQueue<(List<Point> Tuple, int Step), int>();
     queue.Enqueue((robots, 0), 0);
-    while (queue.TryDequeue(out var entry, out int priority))
+    while (queue.TryDequeue(out var entry, out _))
     {
         foreach (var d in Point.OrtoDirections)
         {
@@ -64,15 +64,17 @@ static long SolveMaze2(string maze)
             }).ToList();
 
             var s = string.Join('|', newTuple.Select(x => x.ToString()).ToArray());
+            var step = entry.Step + 1;
 
-            if (!visited.Contains(s))
+            if (!(best.TryGetValue(s, out var known) && known <= step))
             {
-                queue.Enqueue((newTuple, entry.Step + 1), newTuple.Sum(x => distances[x.Y][x.X]));
-                visited.Add(s);
+                queue.Enqueue((newTuple, step), step + newTuple.Max(x => distances[x.Y][x.X]));
+                best[s] = step;
+
                 if (newTuple.All(newp => lines[newp.Y][newp.X] == 'S'))
                 {
-                    Console.WriteLine(entry.Step + 1);
-                    return entry.Step + 1;
+                    Console.WriteLine(step);
+                    return step;
                 }
             }
         }
