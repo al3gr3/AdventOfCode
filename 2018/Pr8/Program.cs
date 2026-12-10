@@ -1,39 +1,32 @@
-var text = File.ReadAllText("TextFile1.txt").Split(' ').Select(int.Parse).ToArray();
-var nodes = new List<Node>();
+var numbers = File.ReadAllText("TextFile1.txt").Split(' ').Select(int.Parse).ToArray();
 var root = new Node();
 Recurse(0, root);
-Console.WriteLine(root.CountMetas());
-Console.WriteLine(root.Children[0].Solve2());
+Console.WriteLine(root.SumMetadata());
+Console.WriteLine(root.Children[0].Value());
 
 int Recurse(int pos, Node parent)
 {
     var me = new Node();
     parent.Children.Add(me);
-    var amountOfChildren = text[pos];
-    var amountOfMetas = text[pos + 1];
+    var amountOfChildren = numbers[pos];
+    var amountOfMetas = numbers[pos + 1];
     var nextpos = pos + 2;
     for (var i = 0; i < amountOfChildren; i++)
         nextpos = Recurse(nextpos, me);
-    me.Metas = text.Skip(nextpos).Take(amountOfMetas).ToList();
+    me.Metas = numbers[nextpos..(nextpos + amountOfMetas)];
     return nextpos + amountOfMetas;
 }
 
-internal class Node
+class Node
 {
-    internal Node()
-    {
-        Children = [];
-        Metas = [];
-    }
+    public List<Node> Children { get; } = [];
+    public int[] Metas { get; set; } = [];
 
-    internal int CountMetas() => this.Metas.Sum() + this.Children.Sum(x => x.CountMetas());
+    public int SumMetadata() => Metas.Sum() + Children.Sum(x => x.SumMetadata());
 
-    internal int Solve2() =>
+    public int Value() =>
         !Children.Any()
-            ? this.Metas.Sum()
-            : this.Metas.Where(x => 0 <= x - 1 && x - 1 < this.Children.Count)
-                .Sum(x => this.Children[x - 1].Solve2());
-
-    internal List<Node> Children;
-    internal List<int> Metas;
+            ? Metas.Sum()
+            : Metas.Where(x => 0 <= x - 1 && x - 1 < Children.Count)
+                .Sum(x => Children[x - 1].Value());
 }
