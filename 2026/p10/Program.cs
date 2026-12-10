@@ -55,6 +55,13 @@ static long SolveMaze2(string maze)
     queue.Enqueue((robots, 0), 0);
     while (queue.TryDequeue(out var entry, out _))
     {
+        // only a dequeued state is guaranteed to have its shortest path
+        if (entry.Tuple.All(p => lines[p.Y][p.X] == 'S'))
+        {
+            Console.WriteLine(entry.Step);
+            return entry.Step;
+        }
+
         foreach (var d in Point.OrtoDirections)
         {
             var newTuple = entry.Tuple.Select(robot =>
@@ -66,17 +73,11 @@ static long SolveMaze2(string maze)
             var s = string.Join('|', newTuple.Select(x => x.ToString()).ToArray());
             var step = entry.Step + 1;
 
-            if (!(best.TryGetValue(s, out var known) && known <= step))
-            {
-                queue.Enqueue((newTuple, step), step + newTuple.Max(x => distances[x.Y][x.X]));
-                best[s] = step;
+            if (best.TryGetValue(s, out var known) && known <= step)
+                continue;
 
-                if (newTuple.All(newp => lines[newp.Y][newp.X] == 'S'))
-                {
-                    Console.WriteLine(step);
-                    return step;
-                }
-            }
+            queue.Enqueue((newTuple, step), step + newTuple.Max(x => distances[x.Y][x.X]));
+            best[s] = step;
         }
     }
     return long.MaxValue;
