@@ -4,16 +4,22 @@ var mazes = File.ReadAllText("TextFile1.txt").ReplaceLineEndings("\n").Split("\n
 Console.WriteLine(mazes.Select(SolveMaze).Product());
 Console.WriteLine(mazes.Select(SolveMaze2).Product());
 
-long SolveMaze(string maze)
+static long SolveMaze(string maze)
 {
     var lines = maze.Split('\n', StringSplitOptions.RemoveEmptyEntries);
     var width = lines[0].Length;
     var robots = FindRobots(lines, width);
-    var visited = Enumerable.Range(0, lines.Length).Select(x => new int[width]).ToArray();
 
-    var wave = robots;
+    var distances = FillDistances(lines, width);
+
+    return robots.Sum(r => distances[r.Y][r.X]);
+}
+
+static int[][] FillDistances(string[] lines, int width)
+{
+    var distances = Enumerable.Range(0, lines.Length).Select(x => new int[width]).ToArray();
+    var wave = FindRobots(lines, width, 'S');
     var steps = 0;
-    var result = 0L;
     while (wave.Any())
     {
         steps++;
@@ -23,18 +29,17 @@ long SolveMaze(string maze)
             foreach (var d in Point.OrtoDirections)
             {
                 var newp = robot.CloneAdd(d);
-                if (lines[newp.Y][newp.X] != '#' && visited[newp.Y][newp.X] == 0)
+                if ("@.".Contains(lines[newp.Y][newp.X]) && distances[newp.Y][newp.X] == 0)
                 {
                     newWave.Add(newp);
-                    visited[newp.Y][newp.X] = 1;
-                    if (lines[newp.Y][newp.X] == 'S')
-                        result += steps;
+                    distances[newp.Y][newp.X] = distances[robot.Y][robot.X] + 1;
                 }
             }
         }
         wave = newWave;
     }
-    return result;
+
+    return distances;
 }
 
 long SolveMaze2(string maze)
@@ -45,7 +50,7 @@ long SolveMaze2(string maze)
     var finishes = FindRobots(lines, width, 'S');
 
     var visited = new HashSet<string>();
-
+    var distances = FillDistances(lines, width);
     var wave = new List<List<Point>>(){ robots};
     var steps = 0;
     while (wave.Any())
@@ -74,7 +79,7 @@ long SolveMaze2(string maze)
                 }
             }
         }
-        wave = newWave.OrderBy(tuple => tuple.Select((r, i) => r.Manhattan(finishes[i])).Sum()).ToList();
+        wave = newWave.OrderBy(tuple => tuple.Select((r, i) => distances[r.Y][r.X]).Max()).ToList();
     }
     return long.MaxValue;
 }
