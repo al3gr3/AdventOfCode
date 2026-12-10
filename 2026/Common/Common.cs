@@ -49,4 +49,6 @@ public class Point
     public Point Clone() => CloneAdd(new Point());
 
     public override string ToString() => $"{X},{Y}";
+
+    public int Manhattan(Point point) => Math.Abs(point.X - this.X) + Math.Abs(point.Y - this.Y);
 }

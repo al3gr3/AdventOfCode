@@ -42,6 +42,7 @@ long SolveMaze2(string maze)
     var lines = maze.Split('\n', StringSplitOptions.RemoveEmptyEntries);
     var width = lines[0].Length;
     var robots = FindRobots(lines, width);
+    var finishes = FindRobots(lines, width, 'S');
 
     var visited = new HashSet<string>();
 
@@ -73,17 +74,17 @@ long SolveMaze2(string maze)
                 }
             }
         }
-        wave = newWave;
+        wave = newWave.OrderBy(tuple => tuple.Select((r, i) => r.Manhattan(finishes[i])).Sum()).ToList();
     }
     return long.MaxValue;
 }
 
-static List<Point> FindRobots(string[] lines, int width)
+static List<Point> FindRobots(string[] lines, int width, char find = '@')
 {
     var robots = new List<Point>();
     for (var x = 0; x < width; x++)
         for (var y = 0; y < lines.Length; y++)
-            if (lines[y][x] == '@')
+            if (lines[y][x] == find)
                 robots.Add(new Point(x, y));
     return robots;
 }
