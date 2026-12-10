@@ -1,18 +1,20 @@
-﻿var numbers = File.ReadAllLines("TextFile1.txt").Select(x => new SnailFishNumber(x)).ToArray();
-foreach(var number in numbers.Skip(1))
-    Console.WriteLine(number.Calculate());
+﻿var numbers = File.ReadAllLines("TextFile1.txt");
+Console.WriteLine(numbers.Sum(number => new SnailFishNumber(number).Calculate()));
+//foreach(var number in numbers)
+//    Console.WriteLine(new SnailFishNumber(number).Calculate());
 
 internal class SnailFishNumber
 {
     public SnailFishNumber(string s)
     {
         var stripped = s.Replace(" ", "");
+        start:
         var countOfParentheses = 0;
-        for (var i = 0; i < stripped.Length; i++)
-        {
-            if (stripped[i] == '(')
+        for (var i = stripped.Length - 1; i >= 0; i--)
+        { 
+            if (stripped[i] == ')')
                 countOfParentheses++;
-            else if (stripped[i] == ')')
+            else if (stripped[i] == '(')
                 countOfParentheses--;
             else if ("*+".Contains(stripped[i]) && countOfParentheses == 0)
             {
@@ -22,19 +24,23 @@ internal class SnailFishNumber
                 return;
             }
         }
-
-        Value = int.Parse(s);
+        if (stripped.StartsWith("("))
+        {
+            stripped = stripped.Substring(1, stripped.Length - 2);
+            goto start;
+        }
+        Value = long.Parse(s);
     }
 
     public SnailFishNumber() { }
 
-    internal int? Value;
+    internal long? Value;
     internal char Action;
     internal SnailFishNumber One, Two;
 
     public override string ToString() => Value.HasValue ? Value.ToString() : $"[{One}{Action}{Two}]";
 
-    internal int Calculate()
+    internal long Calculate()
     {
         if (Value.HasValue)
             return Value.Value;
