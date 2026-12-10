@@ -1,10 +1,8 @@
 var stream = File.ReadAllText("TextFile1.txt");
-
 var nestedGroups = 0;
 var groupResults = 0;
 var garbageCount = 0;
 for (int i = 0; i < stream.Length; i++)
-{
     if (stream[i] == '{')
         nestedGroups++;
     else if (stream[i] == '}')
@@ -24,6 +22,5 @@ for (int i = 0; i < stream.Length; i++)
                 garbageCount++;
             }
     }
-}
 Console.WriteLine(groupResults);
 Console.WriteLine(garbageCount);
