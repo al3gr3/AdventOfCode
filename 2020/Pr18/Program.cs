@@ -4,35 +4,20 @@ Console.WriteLine(numbers.Sum(number => SnailFishNumber.Parse2(number).Calculate
 
 internal class SnailFishNumber
 {
-    public static SnailFishNumber Parse(string s)
-    {
-        var countOfParentheses = 0;
-        for (var i = s.Length - 1; i >= 0; i--)
-        {
-            if (s[i] == ')')
-                countOfParentheses++;
-            else if (s[i] == '(')
-                countOfParentheses--;
-            else if ("*+".Contains(s[i]) && countOfParentheses == 0)
-                return new SnailFishNumber
+    public static SnailFishNumber Parse(string s) =>
+        FindAction(s, "*+", Parse) ??
+        (
+            s.StartsWith("(")
+                ? Parse(s.Substring(1, s.Length - 2))
+                : new SnailFishNumber
                 {
-                    One = Parse(s.Substring(0, i)),
-                    Two = Parse(s.Substring(i + 1)),
-                    Action = s[i],
-                };
-        }
-
-        if (s.StartsWith("("))
-            return Parse(s.Substring(1, s.Length - 2));
-        return new SnailFishNumber
-        {
-            Value = long.Parse(s),
-        };
-    }
+                    Value = long.Parse(s),
+                }
+        );
 
     internal static SnailFishNumber Parse2(string s) =>
-        FindAction(s, '*') ??
-        FindAction(s, '+') ??
+        FindAction(s, "*", Parse2) ??
+        FindAction(s, "+", Parse2) ??
         (
             s.StartsWith("(")
                 ? Parse2(s.Substring(1, s.Length - 2))
@@ -42,21 +27,21 @@ internal class SnailFishNumber
                 }
         );
 
-    private static SnailFishNumber FindAction(string s, char action)
+    private static SnailFishNumber FindAction(string s, string action, Func<string, SnailFishNumber> recurse)
     {
         var countOfParentheses = 0;
-        for (var i = 0; i < s.Length; i++)
+        for (var i = s.Length - 1; i >= 0; i--)
         {
-            if (s[i] == '(')
+            if (s[i] == ')')
                 countOfParentheses++;
-            else if (s[i] == ')')
+            else if (s[i] == '(')
                 countOfParentheses--;
-            else if (s[i] == action && countOfParentheses == 0)
+            else if (action.Contains(s[i]) && countOfParentheses == 0)
                 return new SnailFishNumber
                 {
-                    One = Parse2(s.Substring(0, i)),
-                    Two = Parse2(s.Substring(i + 1)),
-                    Action = action,
+                    One = recurse(s.Substring(0, i)),
+                    Two = recurse(s.Substring(i + 1)),
+                    Action = s[i],
                 };
         }
 
