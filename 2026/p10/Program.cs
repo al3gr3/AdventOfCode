@@ -1,33 +1,42 @@
-﻿var lines = File.ReadAllLines("TextFile1.txt");
-var width = lines[0].Length;
-var robots = new List<Point>();
-for (var x = 0; x < width; x++)
-    for (var y = 0; y < lines.Length; y++)
-        if (lines[y][x] == '@')
-            robots.Add(new Point(x, y));
-var visited = Enumerable.Range(0, lines.Length).Select(x => new int[width]).ToArray();
+﻿// mazes are separated by an empty line
+var mazes = File.ReadAllText("TextFile1.txt").ReplaceLineEndings("\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries);
 
-var wave = robots;
-var steps = 0;
-var result = 1;
-while (wave.Any())
+Console.WriteLine(mazes.Select(SolveMaze).Product());
+
+long SolveMaze(string maze)
 {
-    steps++;
-    var newWave = new List<Point>();
-    foreach(var robot in wave)
+    var lines = maze.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+    var width = lines[0].Length;
+    var robots = new List<Point>();
+    for (var x = 0; x < width; x++)
+        for (var y = 0; y < lines.Length; y++)
+            if (lines[y][x] == '@')
+                robots.Add(new Point(x, y));
+    var visited = Enumerable.Range(0, lines.Length).Select(x => new int[width]).ToArray();
+
+    var wave = robots;
+    var steps = 0;
+    var result = 0L;
+    while (wave.Any())
     {
-        foreach (var d in Point.OrtoDirections)
+        steps++;
+        var newWave = new List<Point>();
+        foreach(var robot in wave)
         {
-            var newp = robot.CloneAdd(d);
-            if (lines[newp.Y][newp.X] != '#' && visited[newp.Y][newp.X] == 0)
+            foreach (var d in Point.OrtoDirections)
             {
-                newWave.Add(newp);
-                visited[newp.Y][newp.X] = 1;
-                if (lines[newp.Y][newp.X] == 'S')
-                    result = steps;
+                var newp = robot.CloneAdd(d);
+                if (lines[newp.Y][newp.X] != '#' && visited[newp.Y][newp.X] == 0)
+                {
+                    newWave.Add(newp);
+                    visited[newp.Y][newp.X] = 1;
+                    if (lines[newp.Y][newp.X] == 'S')
+                        result += steps;
+                }
             }
         }
+        wave = newWave;
     }
-    wave = newWave;
+    Console.WriteLine(result);
+    return result;
 }
-Console.WriteLine(result);
