@@ -10,13 +10,17 @@ Balance(root);
 
 void Balance(Node parent)
 {
-    var weights = parent.Children.Select(x => (x.Name, x.TotalWeight));
-    if (weights.Distinct().Count() > 1)
+    var groups = parent.Children.GroupBy(x => x.TotalWeight).ToList();
+    if (groups.Count() == 2)
     {
-        Console.WriteLine(parent.Name);
+        var orderedGroups = groups.OrderBy(x => x.Count()).ToList();
+        var exceptionalDisk = orderedGroups[0].First();
+        
+        Console.WriteLine($"{parent.Name}->{exceptionalDisk.Name}, {exceptionalDisk.TotalWeight}, {exceptionalDisk.Weight}, {orderedGroups[1].Key}");
+        Console.WriteLine(exceptionalDisk.Weight - (exceptionalDisk.TotalWeight - orderedGroups[1].Key));
+
+        Balance(exceptionalDisk);
     }
-    else
-        parent.Children.ForEach(Balance);
 }
 
 internal class Node
@@ -31,7 +35,6 @@ internal class Node
         var splits = line.Split(new[] { " ", "(", ")", "->", "," }, StringSplitOptions.RemoveEmptyEntries);
         return new Node
         {
-
             Name = splits[0],
             Weight = int.Parse(splits[1]),
             ChildNames = splits.Skip(2).ToList()
