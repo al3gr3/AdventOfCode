@@ -8,9 +8,8 @@ for (var x = 0; x < width; x++)
         if (lines[y][x] == '#')
             points.Add(new Point(x, y));
 
-
 Console.WriteLine(points.Max(x => NumberOfSeen(x)));
-points.ForEach(x => Console.WriteLine($"{x} {NumberOfSeen(x)}"));
+//points.ForEach(x => Console.WriteLine($"{x} {NumberOfSeen(x)}"));
 
 int NumberOfSeen(Point x) => points.Count(p => SeeEachOther(x, p));
 
@@ -21,6 +20,8 @@ bool SeeEachOther(Point one, Point two)
     foreach (var middle in points)
     {
         if (middle.IsEqual(one) || middle.IsEqual(two))
+            continue;
+        if (one.Manhattan(two) < one.Manhattan(middle) || one.Manhattan(two) < two.Manhattan(middle))
             continue;
         if (middle.Y == one.Y && one.Y == two.Y)
             return false;
