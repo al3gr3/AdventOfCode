@@ -51,4 +51,6 @@ public class Point
     public override string ToString() => $"{X},{Y}";
 
     public int Manhattan(Point point) => Math.Abs(point.X - this.X) + Math.Abs(point.Y - this.Y);
+
+    public bool IsEqual(Point p) => this.X == p.X && this.Y == p.Y;
 }
