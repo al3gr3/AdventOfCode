@@ -22,7 +22,7 @@ foreach (var line in lines.Reverse())
 
             // now let's suppose it was applied
             var next = s.StartsWith("acc")
-                ? acc + long.Parse(splits[2])
+                ? acc - long.Parse(splits[2])
                 : long.Parse(splits[0]) - acc;
             var satisfies = (s.Contains('>'))
                 ? next > long.Parse(splits.Last())
