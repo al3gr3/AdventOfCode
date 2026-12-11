@@ -4,8 +4,12 @@ var nodes = new Dictionary<string, List<string>>();
 foreach(var line in lines)
 {
     var splits = line.Split(')');
-    var list = nodes.GetValueOrDefault(splits[0], new List<string>());
-    list.Add(splits[1]);
+    if (!nodes.ContainsKey(splits[0]))
+        nodes[splits[0]] = new List<string>();
+    
+    nodes[splits[0]].Add(splits[1]);
+    if (!nodes.ContainsKey(splits[1]))
+        nodes[splits[1]] = new List<string>();
 }
 var result = 0;
 Recurse("COM", 0);
