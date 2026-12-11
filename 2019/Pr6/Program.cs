@@ -1,6 +1,7 @@
 ﻿var lines = File.ReadAllLines("TextFile1.txt");
 
 var parent = new Dictionary<string, string>();
+var chains = new Dictionary<string, List<string>>();
 foreach(var line in lines)
 {
     var splits = line.Split(')');
@@ -15,14 +16,12 @@ var sanChain = FindChain("SAN");
 var common = youChain.Intersect(sanChain).ToList();
 
 Console.WriteLine(youChain.Count + sanChain.Count - 2 * common.Count);
+
 List<string> FindChain(string s)
 {
-    var result = new List<string>();
-
-    while (parent.ContainsKey(s))
-    {
-        result.Add(parent[s]);
-        s = parent[s];
-    }
-    return result;
+    if (!parent.TryGetValue(s, out var p))
+        return [];
+    if (!chains.TryGetValue(s, out var chain))
+        chains[s] = chain = [p, .. FindChain(p)];
+    return chain;
 }
