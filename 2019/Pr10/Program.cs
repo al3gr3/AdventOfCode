@@ -23,10 +23,7 @@ bool SeeEachOther(Point one, Point two)
             continue;
         if (one.Manhattan(two) < one.Manhattan(middle) || one.Manhattan(two) < two.Manhattan(middle))
             continue;
-        if (middle.Y == one.Y && one.Y == two.Y)
-            return false;
-        var onSameLine = Math.Abs(1.0 * (middle.X - one.X) / (middle.Y - one.Y) - 1.0 * (two.X - one.X) / (two.Y - one.Y)) < 0.000001;
-        if (onSameLine)
+        if ((middle.X - one.X) * (two.Y - one.Y) == (middle.Y - one.Y) * (two.X - one.X))
             return false;
     }
     return true;
