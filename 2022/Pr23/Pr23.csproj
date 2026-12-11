@@ -12,4 +12,8 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\2026\Common\Common.csproj" />
+  </ItemGroup>
+
 </Project>
