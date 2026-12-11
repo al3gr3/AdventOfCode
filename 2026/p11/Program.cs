@@ -33,6 +33,11 @@ foreach (var line in lines.Reverse())
 }
 Console.WriteLine(possibles.Sum(x => x.Item2 - x.Item1 + 1));
 
+static (long, long) DoTheMath(string[] splits, (long, long) acc) => splits[0] == "acc"
+    ? (acc.Item1 - long.Parse(splits[2]), acc.Item2 - long.Parse(splits[2]))
+    // negation reverses
+    : (long.Parse(splits[0]) - acc.Item2, long.Parse(splits[0]) - acc.Item1);
+
 // intersection of [a, b] with [lo, hi]; may be empty (a > b)
 static (long, long) Clip((long, long) segment, long lo, long hi) => (Math.Max(segment.Item1, lo), Math.Min(segment.Item2, hi));
 
@@ -56,24 +61,14 @@ void First()
         var splits = line.Substring(6).Split(' ');
         var condition = true;
         if (splits.Contains("if"))
-        {
-            if (splits.Contains(">"))
-                condition = acc > long.Parse(splits.Last());
-            else
-                condition = acc < long.Parse(splits.Last());
-        }
+            condition = splits.Contains(">")
+                ? acc > long.Parse(splits.Last())
+                : acc < long.Parse(splits.Last());
         if (condition)
-        {
             if (splits[0] == "acc")
                 acc += long.Parse(splits[2]);
             else
                 acc = long.Parse(splits[0]) - acc;
-        }
     }
     Console.WriteLine(acc);
 }
-
-static (long, long) DoTheMath(string[] splits, (long, long) acc) => splits[0] == "acc"
-    ? (acc.Item1 - long.Parse(splits[2]), acc.Item2 - long.Parse(splits[2]))
-    // negation reverses
-    : (long.Parse(splits[0]) - acc.Item2, long.Parse(splits[0]) - acc.Item1);
