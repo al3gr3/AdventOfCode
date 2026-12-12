@@ -17,14 +17,14 @@ public static class DictionaryExtensions
 
 public class Point
 {
-    public int X;
-    public int Y;
+    public long X;
+    public long Y;
     public string Name;
     public string MustBeConnected;
     public int Code;
 
     public Point() { }
-    public Point(int x, int y)
+    public Point(long x, long y)
     {
         X = x;
         Y = y;
@@ -50,7 +50,7 @@ public class Point
 
     public override string ToString() => $"{X},{Y}";
 
-    public int Manhattan(Point point) => Math.Abs(point.X - this.X) + Math.Abs(point.Y - this.Y);
+    public long Manhattan(Point point) => Math.Abs(point.X - this.X) + Math.Abs(point.Y - this.Y);
 
     public bool IsEqual(Point p) => this.X == p.X && this.Y == p.Y;
 }
