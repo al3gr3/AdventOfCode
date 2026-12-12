@@ -9,8 +9,12 @@ var size = rooms.First().Value.Size;
 if (rooms.Values.Any(room => room.Size != size))
     throw new InvalidOperationException("All rooms must have the same size");
 
-Console.WriteLine(rooms.Count);
-rooms.Values.ToList().ForEach(room => Console.WriteLine(room));
+rooms.Values.ToList().ForEach(room =>
+{
+    Console.WriteLine(room);
+
+    room.AssertIsSelfCongruent();
+});
 
 const int DEPTH = 8;
 char Find(Point point)
@@ -128,4 +132,14 @@ internal class Room
             string.Concat(row.Select(letter => Symbol(Rooms[letter].Connections.Keys.Aggregate(0, (mask, glyph) => mask | Point.Glyphs[glyph]))))));
 
     private static string Symbol(int mask) => $"{Symbols[mask]}{((mask & Point.Right) != 0 ? '─' : ' ')}";
+
+    internal void AssertIsSelfCongruent()
+    {
+        // todo: assert that each side of Letters has only one entrance on each side in the middle
+        // (in the sense that that side middle room has Connections with key that corresponds to side name)
+
+        // todo: assert that Letters as a maze is passable in all directions as this.Connections.Keys
+
+        // todo: for each this.Connection.Keys create a dictionary that contains shortest path in a form of Letters and directions it went through
+    }
 }
