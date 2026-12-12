@@ -67,14 +67,7 @@ internal class Room
 
     private void Solve()
     {
-        var last = Size - 1;
-        var sides = new Dictionary<int, List<Point>>
-        {
-            { Point.Up, Enumerable.Range(0, Size).Select(x => new Point(x, 0)).ToList() },
-            { Point.Right, Enumerable.Range(0, Size).Select(y => new Point(last, y)).ToList() },
-            { Point.Down, Enumerable.Range(0, Size).Select(x => new Point(x, last)).ToList() },
-            { Point.Left, Enumerable.Range(0, Size).Select(y => new Point(0, y)).ToList() },
-        };
+        var sides = Sides();
 
         // each room must have a single entrance (an open cell on the border) on each side
         var entrances = sides.ToDictionary(
@@ -133,13 +126,95 @@ internal class Room
 
     private static string Symbol(int mask) => $"{Symbols[mask]}{((mask & Point.Right) != 0 ? '─' : ' ')}";
 
+    // border cells of the room by the side they are on, in the order along that side
+    private Dictionary<int, List<Point>> Sides()
+    {
+        var last = Size - 1;
+        return new Dictionary<int, List<Point>>
+        {
+            { Point.Up, Enumerable.Range(0, Size).Select(x => new Point(x, 0)).ToList() },
+            { Point.Right, Enumerable.Range(0, Size).Select(y => new Point(last, y)).ToList() },
+            { Point.Down, Enumerable.Range(0, Size).Select(x => new Point(x, last)).ToList() },
+            { Point.Left, Enumerable.Range(0, Size).Select(y => new Point(0, y)).ToList() },
+        };
+    }
+
+    // for each glyph this room can be passed in, the way through Letters: the letters visited and the glyph used in each of them
+    public Dictionary<char, List<(char Letter, char Glyph)>> LetterPaths = new();
+
+    private static bool OpensTo(Room room, int side) => room.Connections.Keys.Any(glyph => (Point.Glyphs[glyph] & side) != 0);
+
     internal void AssertIsSelfCongruent()
     {
-        // todo: assert that each side of Letters has only one entrance on each side in the middle
-        // (in the sense that that side middle room has Connections with key that corresponds to side name)
+        var sides = Sides();
+        var middle = Size / 2;
 
-        // todo: assert that Letters as a maze is passable in all directions as this.Connections.Keys
+        // each side of Letters has a single entrance, in the middle:
+        // only the middle room of the side has a Connections key that corresponds to the side
+        foreach (var (side, cells) in sides)
+        {
+            var entrances = cells.Where(cell => OpensTo(Rooms[Letters[cell.Y][(int)cell.X]], side)).ToList();
+            if (entrances.Count != 1 || cells.IndexOf(entrances[0]) != middle)
+                throw new InvalidOperationException($"Room {Name} has {entrances.Count} entrances on side {side} in Letters, expected 1 in the middle");
+        }
 
-        // todo: for each this.Connection.Keys create a dictionary that contains shortest path in a form of Letters and directions it went through
+        // Letters as a maze is passable in every way this room is passable
+        LetterPaths = Connections.Keys.ToDictionary(
+            glyph => glyph,
+            glyph =>
+            {
+                var code = Point.Glyphs[glyph];
+                var ends = sides.Keys.Where(side => (code & side) != 0).ToArray();
+                return FindLetterPath(ends[0], ends[1]) ?? throw new InvalidOperationException($"Room {Name} cannot be passed in Letters as {glyph}");
+            });
+    }
+
+    // the maze of Letters has no cycles, so there is a single way between two sides:
+    // flood fill over (cell of Letters, side it was entered from) until the fill leaves through the middle of the target side
+    private List<(char Letter, char Glyph)>? FindLetterPath(int from, int to)
+    {
+        var sides = Sides();
+        var start = sides[from][Size / 2];
+        var finish = sides[to][Size / 2];
+
+        var first = ((int)start.X, (int)start.Y, from);
+        var filled = new HashSet<(int X, int Y, int Entry)> { first };
+        var previous = new Dictionary<(int X, int Y, int Entry), ((int X, int Y, int Entry) State, char Glyph)>();
+        var layer = new List<(int X, int Y, int Entry)> { first };
+        while (layer.Count > 0)
+        {
+            var nextLayer = new List<(int X, int Y, int Entry)>();
+            foreach (var state in layer)
+                foreach (var glyph in Rooms[Letters[state.Y][state.X]].Connections.Keys)
+                {
+                    var code = Point.Glyphs[glyph];
+                    if ((code & state.Entry) == 0)
+                        continue;
+                    var exit = code & ~state.Entry;
+                    if (exit == to && state.X == finish.X && state.Y == finish.Y)
+                        return PathTo(state, glyph);
+
+                    var direction = Point.OrtoDirections.Single(d => d.Code == exit);
+                    var next = ((int)(state.X + direction.X), (int)(state.Y + direction.Y), ((exit << 2) | (exit >> 2)) & 15);
+                    if (next.Item1 < 0 || next.Item1 >= Size || next.Item2 < 0 || next.Item2 >= Size)
+                        continue;
+                    if (filled.Add(next))
+                    {
+                        previous[next] = (state, glyph);
+                        nextLayer.Add(next);
+                    }
+                }
+            layer = nextLayer;
+        }
+        return null;
+
+        List<(char Letter, char Glyph)> PathTo((int X, int Y, int Entry) last, char lastGlyph)
+        {
+            var path = new List<(char, char)> { (Letters[last.Y][last.X], lastGlyph) };
+            for (var state = last; previous.TryGetValue(state, out var step); state = step.State)
+                path.Add((Letters[step.State.Y][step.State.X], step.Glyph));
+            path.Reverse();
+            return path;
+        }
     }
 }
