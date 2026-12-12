@@ -37,6 +37,9 @@ internal class Room
     public string[] Walls;
     public readonly int Size;
 
+    // all parsed rooms by name, needed to draw a room by the letters it consists of
+    private static readonly Dictionary<char, Room> Rooms = new();
+
     public Dictionary<char, int> Connections;
     internal static Room ParseRoom(string[] block) => new(
         block[0].Split('"')[1][0],
@@ -55,6 +58,7 @@ internal class Room
             throw new InvalidOperationException($"Room {Name} is not a square");
 
         Solve();
+        Rooms[Name] = this;
     }
 
     private void Solve()
@@ -112,5 +116,16 @@ internal class Room
 
     private bool IsOpen(Point p) =>
         p.Y >= 0 && p.Y < Size && p.X >= 0 && p.X < Size && Walls[p.Y][(int)p.X] == '.';
-    public override string ToString() => $"{this.Name}: {Connections.Select(kvp => $"{kvp.Key}:{kvp.Value}").JoinWithSeparator(",")}";
+    public override string ToString() => $"{this.Name}: {Connections.Select(kvp => $"{kvp.Key}:{kvp.Value}").JoinWithSeparator(",")}{Environment.NewLine}{Environment.NewLine}{Print()}{Environment.NewLine}";
+
+    // symbols for every combination of directions (Up = 1, Right = 2, Down = 4, Left = 8)
+    private const string Symbols = " ╵╶└╷│┌├╴┘─┴┐┤┬┼";
+
+    public string Print() =>
+        // for each letter, OR together the directions of all glyphs its room can be passed in;
+        // every symbol is 2 chars wide, the second one continues the line to the right
+        string.Join(Environment.NewLine, Letters.Select(row =>
+            string.Concat(row.Select(letter => Symbol(Rooms[letter].Connections.Keys.Aggregate(0, (mask, glyph) => mask | Point.Glyphs[glyph]))))));
+
+    private static string Symbol(int mask) => $"{Symbols[mask]}{((mask & Point.Right) != 0 ? '─' : ' ')}";
 }
