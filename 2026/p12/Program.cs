@@ -18,53 +18,18 @@ rooms.Values.ToList().ForEach(room =>
 
 const int DEPTH = 8;
 
-var solved = new Dictionary<(char, char, int), List<(char Letter, char Glyph, long Count)>>();
+// a wave replaces every (room, glyph) with the rooms and glyphs of its path through Letters, the counts add up
+var wave = new List<(char Letter, char Glyph, long Count)> { ('T', '─', 1) };
+for (var level = 0; level <= DEPTH; level++)
+    wave = wave
+        .SelectMany(x => rooms[x.Letter].LetterPaths[x.Glyph].Select(step => (step.Letter, step.Glyph, x.Count)))
+        .GroupBy(x => (x.Letter, x.Glyph))
+        .Select(group => (group.Key.Letter, group.Key.Glyph, group.Sum(x => x.Count)))
+        .ToList();
 
-var list = Solve('T', '─', DEPTH + 1);
-// 1050165842121186 is too low DEPTH
-// 32766322306141018 is too high DEPTH + 1
-
-var result = list.Sum(p => rooms[p.Letter].Connections[p.Glyph] * p.Count);
+// +1 step is step between mundane rooms. -1 is because you don't need last one
+var result = wave.Sum(p => (rooms[p.Letter].Connections[p.Glyph] + 1) * p.Count) - 1;
 Console.WriteLine(result);
-
-List<(char Letter, char Glyph, long Count)> Solve(char v, char glyph, int depth)
-{
-    var key = (v, glyph, depth);
-    if (solved.TryGetValue(key, out var cached))
-        return cached;
-
-    List<(char Letter, char Glyph, long Count)> solution;
-    if (depth == 0)
-    {
-        solution = rooms[v].LetterPaths[glyph].Select(x => (x.Letter, x.Glyph, 1L)).ToList();
-    }
-    else
-    {
-        var lists = rooms[v].LetterPaths[glyph].Select(x => Solve(x.Letter, x.Glyph, depth - 1)).ToList();
-        solution = lists
-            .SelectMany(list => list)
-            .GroupBy(x => (x.Letter, x.Glyph))
-            .Select(group => (group.Key.Letter, group.Key.Glyph, group.Sum(x => x.Count)))
-            .ToList();
-    }
-    return solved[key] = solution;
-}
-char Find(Point point)
-{
-    var points = Enumerable.Range(0, DEPTH + 2).Select(_ =>
-    {
-        var res = new Point(point.X % size, point.Y % size);
-        point = new Point(point.X / size, point.Y / size);
-        return res;
-    }).Reverse().ToArray();
-
-    var currentRoom = 'T';
-    foreach(var p in points.Take(points.Length - 1))
-        currentRoom = rooms[currentRoom].Letters[p.Y][(int)p.X];
-
-    var last = points.Last();
-    return rooms[currentRoom].Walls[last.Y][(int)last.X];
-}
 
 internal class Room
 {
