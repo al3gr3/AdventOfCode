@@ -172,8 +172,8 @@ internal class Room
         LetterPaths = paths.Where(path => path.Value != null).ToDictionary(path => path.Key, path => path.Value!);
     }
 
-    // the maze of Letters has no cycles, so there is a single way between two sides:
-    // flood fill over (cell of Letters, side it was entered from) until the fill leaves through the middle of the target side
+    // flood fill over (cell of Letters, side it was entered from) until the fill leaves through the middle of the target side;
+    // the path found is the one through the fewest letters
     private List<(char Letter, char Glyph)>? FindLetterPath(int from, int to)
     {
         var sides = Sides();
