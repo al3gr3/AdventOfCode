@@ -4,6 +4,11 @@ public static class EnumerableExtensions
 {
     public static T Product<T>(this IEnumerable<T> source) where T : INumber<T>
         => source.Aggregate(T.One, (a, b) => a * b);
+
+    public static string JoinWithSeparator(this IEnumerable<string> source, string sep) => source.Any()
+        ? source.Aggregate((s, n) => s + sep + n)
+        : "";
+
 }
 
 public static class DictionaryExtensions

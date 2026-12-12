@@ -10,7 +10,7 @@ if (rooms.Values.Any(room => room.Size != size))
     throw new InvalidOperationException("All rooms must have the same size");
 
 Console.WriteLine(rooms.Count);
-rooms.Values.ToList().ForEach(room => Console.WriteLine($"{room.Name}: {room.Size}x{room.Size}"));
+rooms.Values.ToList().ForEach(room => Console.WriteLine(room));
 
 const int DEPTH = 8;
 char Find(Point point)
@@ -112,4 +112,5 @@ internal class Room
 
     private bool IsOpen(Point p) =>
         p.Y >= 0 && p.Y < Size && p.X >= 0 && p.X < Size && Walls[p.Y][(int)p.X] == '.';
+    public override string ToString() => $"{this.Name}: {Connections.Select(kvp => $"{kvp.Key}:{kvp.Value}").JoinWithSeparator(",")}";
 }
