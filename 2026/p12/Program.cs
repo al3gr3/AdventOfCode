@@ -12,14 +12,6 @@ if (rooms.Values.Any(room => room.Size != size))
 Console.WriteLine(rooms.Count);
 rooms.Values.ToList().ForEach(room => Console.WriteLine($"{room.Name}: {room.Size}x{room.Size}"));
 
-
-for (var y = 0; y < 26; y++)
-{
-    for (var x = 0; x < 70; x++)
-        Console.Write(Find(new Point(x, y)));
-    Console.WriteLine();
-}
-
 const int DEPTH = 8;
 char Find(Point point)
 {
