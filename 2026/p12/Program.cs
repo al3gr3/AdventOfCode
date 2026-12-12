@@ -23,18 +23,18 @@ for (var y = 0; y < 26; y++)
     Console.WriteLine();
 }
 
-const int DEPTH = 1;
-char Find(Point p)
+const int DEPTH = 8;
+char Find(Point point)
 {
     var points = Enumerable.Range(0, DEPTH + 2).Select(_ =>
     {
-        var res = new Point(p.X % size, p.Y % size);
-        p = new Point(p.X / size, p.Y / size);
+        var res = new Point(point.X % size, point.Y % size);
+        point = new Point(point.X / size, point.Y / size);
         return res;
     }).Reverse().ToArray();
 
     var currentRoom = 'T';
-    foreach(var point in points.Take(points.Length - 1))
+    foreach(var p in points.Take(points.Length - 1))
         currentRoom = rooms[currentRoom].Letters[p.Y][(int)p.X];
 
     var last = points.Last();
