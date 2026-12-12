@@ -1,5 +1,5 @@
 ﻿// each room is: header, letters grid, walls grid, separated by empty lines
-var rooms = File.ReadAllText("TextFile1.txt")
+var rooms = File.ReadAllText("TextFile2.txt")
     .ReplaceLineEndings("\n")
     .Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     .Chunk(3)
@@ -17,6 +17,25 @@ rooms.Values.ToList().ForEach(room =>
 });
 
 const int DEPTH = 8;
+
+var list = Solve('T', '╶', DEPTH);
+
+var result = list.Sum(p => rooms[p.Letter].Connections[p.Glyph] * p.Count);
+Console.WriteLine(result);
+
+List<(char Letter, char Glyph, long Count)> Solve(char v, char glyph, int depth)
+{
+    if (depth == 0)
+    {
+        return rooms[v].LetterPaths[glyph].Select(x => (x.Letter, x.Glyph, 1L)).ToList();
+    }
+    else
+    {
+        var lists = rooms[v].LetterPaths[glyph].Select(x => Solve(x.Letter, x.Glyph, depth - 1)).ToList();
+        // todo: return aggregate with sum over Count
+
+    }
+}
 char Find(Point point)
 {
     var points = Enumerable.Range(0, DEPTH + 2).Select(_ =>
@@ -158,15 +177,21 @@ internal class Room
                 throw new InvalidOperationException($"Room {Name} has {entrances.Count} entrances on side {side} in Letters, expected 1 in the middle");
         }
 
-        // Letters as a maze is passable in every way this room is passable
-        LetterPaths = Connections.Keys.ToDictionary(
-            glyph => glyph,
+        // Letters as a maze is passable in exactly the ways this room is passable
+        var paths = Point.Glyphs.ToDictionary(
+            glyph => glyph.Key,
             glyph =>
             {
-                var code = Point.Glyphs[glyph];
-                var ends = sides.Keys.Where(side => (code & side) != 0).ToArray();
-                return FindLetterPath(ends[0], ends[1]) ?? throw new InvalidOperationException($"Room {Name} cannot be passed in Letters as {glyph}");
+                var ends = sides.Keys.Where(side => (glyph.Value & side) != 0).ToArray();
+                return FindLetterPath(ends[0], ends[1]);
             });
+
+        foreach (var glyph in Connections.Keys.Where(glyph => paths[glyph] == null))
+            throw new InvalidOperationException($"Room {Name} can be passed as {glyph}, but not in Letters");
+        foreach (var glyph in paths.Where(path => path.Value != null).Select(path => path.Key).Except(Connections.Keys))
+            throw new InvalidOperationException($"Room {Name} can be passed as {glyph} in Letters, but not in Walls");
+
+        LetterPaths = paths.Where(path => path.Value != null).ToDictionary(path => path.Key, path => path.Value!);
     }
 
     // the maze of Letters has no cycles, so there is a single way between two sides:
