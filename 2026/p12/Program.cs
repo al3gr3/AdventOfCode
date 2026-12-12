@@ -13,7 +13,7 @@ rooms.Values.ToList().ForEach(room =>
 {
     //Console.WriteLine(room);
 
-    room.AssertIsSelfCongruent();
+    room.AssertIsIsomorphic();
 });
 
 const int DEPTH = 8;
@@ -141,7 +141,7 @@ internal class Room
 
     private static bool OpensTo(Room room, int side) => room.Connections.Keys.Any(glyph => (Point.Glyphs[glyph] & side) != 0);
 
-    internal void AssertIsSelfCongruent()
+    internal void AssertIsIsomorphic()
     {
         var sides = Sides();
         var middle = Size / 2;
