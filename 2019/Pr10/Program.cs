@@ -17,15 +17,11 @@ Console.WriteLine($"{station} {NumberOfSeen(station)}");
 points.Remove(station);
 
 var targets = new List<Point>();
-var size = 20000;
-targets.AddRange(Enumerable.Range(0, size).Select(x => new Point(station.X + x, station.Y - size)));
-targets.AddRange(Enumerable.Range(0, 2 * size).Select(y => new Point(station.X + size, station.Y - size + y)));
-targets.AddRange(Enumerable.Range(0, 2 * size).Select(x => new Point(station.X + size - x, station.Y + size)));
-targets.AddRange(Enumerable.Range(0, 2 * size).Select(y => new Point(station.X - size, station.Y + size - y)));
-targets.AddRange(Enumerable.Range(0, size).Select(x => new Point(station.X -size + x, station.Y - size)));
-
 var step = 0;
 var counter = 0;
+
+points.Select(p => (p.X - station.X) / (p.Y - station.Y));
+
 while (true)
 {
     var target = targets[step %  targets.Count];
