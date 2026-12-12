@@ -11,30 +11,43 @@ if (rooms.Values.Any(room => room.Size != size))
 
 rooms.Values.ToList().ForEach(room =>
 {
-    Console.WriteLine(room);
+    //Console.WriteLine(room);
 
     room.AssertIsSelfCongruent();
 });
 
 const int DEPTH = 8;
 
-var list = Solve('T', '╶', DEPTH);
+var solved = new Dictionary<(char, char, int), List<(char Letter, char Glyph, long Count)>>();
+
+var list = Solve('T', '─', DEPTH + 1);
+// 1050165842121186 is too low DEPTH
+// 32766322306141018 is too high DEPTH + 1
 
 var result = list.Sum(p => rooms[p.Letter].Connections[p.Glyph] * p.Count);
 Console.WriteLine(result);
 
 List<(char Letter, char Glyph, long Count)> Solve(char v, char glyph, int depth)
 {
+    var key = (v, glyph, depth);
+    if (solved.TryGetValue(key, out var cached))
+        return cached;
+
+    List<(char Letter, char Glyph, long Count)> solution;
     if (depth == 0)
     {
-        return rooms[v].LetterPaths[glyph].Select(x => (x.Letter, x.Glyph, 1L)).ToList();
+        solution = rooms[v].LetterPaths[glyph].Select(x => (x.Letter, x.Glyph, 1L)).ToList();
     }
     else
     {
         var lists = rooms[v].LetterPaths[glyph].Select(x => Solve(x.Letter, x.Glyph, depth - 1)).ToList();
-        // todo: return aggregate with sum over Count
-
+        solution = lists
+            .SelectMany(list => list)
+            .GroupBy(x => (x.Letter, x.Glyph))
+            .Select(group => (group.Key.Letter, group.Key.Glyph, group.Sum(x => x.Count)))
+            .ToList();
     }
+    return solved[key] = solution;
 }
 char Find(Point point)
 {
