@@ -5,10 +5,12 @@ var rooms = File.ReadAllText("TextFile1.txt")
     .Chunk(3)
     .Select(Room.ParseRoom)
     .ToDictionary(r => r.Name);
-var size = rooms.First().Value.Walls.Length;
+var size = rooms.First().Value.Size;
+if (rooms.Values.Any(room => room.Size != size))
+    throw new InvalidOperationException("All rooms must have the same size");
 
 Console.WriteLine(rooms.Count);
-rooms.Values.ToList().ForEach(room => Console.WriteLine($"{room.Name}: {room.Letters.Length}x{room.Letters[0].Length} letters, {room.Walls.Length}x{room.Walls[0].Length} walls"));
+rooms.Values.ToList().ForEach(room => Console.WriteLine($"{room.Name}: {room.Size}x{room.Size}"));
 
 
 for (var y = 0; y < 26; y++)
@@ -41,6 +43,7 @@ internal class Room
     public char Name;
     public string[] Letters;
     public string[] Walls;
+    public readonly int Size;
 
     public Dictionary<char, int> Connections;
     internal static Room ParseRoom(string[] block) => new(
@@ -54,22 +57,67 @@ internal class Room
         this.Letters = letters;
         this.Walls = walls;
 
+        // each room must be a square, both for letters and for walls
+        Size = walls.Length;
+        if (letters.Length != Size || letters.Concat(walls).Any(row => row.Length != Size))
+            throw new InvalidOperationException($"Room {Name} is not a square");
+
         Solve();
     }
 
     private void Solve()
     {
-        var glyphs = new Dictionary<char, int>
+        var last = Size - 1;
+        var sides = new Dictionary<int, List<Point>>
         {
-            { '┐', Point.Left + Point.Down },
-            { '┘', Point.Up + Point.Left },
-            { '└', Point.Up + Point.Right },
-            { '┌', Point.Right + Point.Down },
-            { '│', Point.Up + Point.Down },
-            { '─', Point.Left + Point.Right },
+            { Point.Up, Enumerable.Range(0, Size).Select(x => new Point(x, 0)).ToList() },
+            { Point.Right, Enumerable.Range(0, Size).Select(y => new Point(last, y)).ToList() },
+            { Point.Down, Enumerable.Range(0, Size).Select(x => new Point(x, last)).ToList() },
+            { Point.Left, Enumerable.Range(0, Size).Select(y => new Point(0, y)).ToList() },
         };
-        // todo: assert for each room that there is a single entrance on each side
-        // todo: for each of the glyphs, solve the room if it can be passed in corresponding way and fill Connections with path length
 
+        // each room must have a single entrance (an open cell on the border) on each side
+        var entrances = sides.ToDictionary(
+            side => side.Key,
+            side =>
+            {
+                var open = side.Value.Where(p => Walls[p.Y][(int)p.X] == '.').ToList();
+                if (open.Count != 1)
+                    throw new InvalidOperationException($"Room {Name} has {open.Count} entrances on side {side.Key}, expected 1");
+                if (Size % 2 == 0 || side.Value.IndexOf(open[0]) != Size / 2)
+                    throw new InvalidOperationException($"Room {Name} has the entrance on side {side.Key} not in the middle");
+                return open[0];
+            });
+
+        // for each glyph, the path length (in steps) between the entrances of the two sides it connects;
+        // glyphs that cannot be passed in the corresponding way are absent
+        Connections = new Dictionary<char, int>();
+        foreach (var (glyph, code) in Point.Glyphs)
+        {
+            var (from, to) = entrances.Where(e => (code & e.Key) != 0).Select(e => e.Value).ToArray() is [var a, var b] ? (a, b) : throw new InvalidOperationException();
+            var length = ShortestPath(from, to);
+            if (length.HasValue)
+                Connections[glyph] = length.Value;
+        }
     }
+
+    // flood fill from the start, one step per layer, until the fill reaches the target
+    private int? ShortestPath(Point from, Point to)
+    {
+        var filled = new HashSet<(long, long)> { (from.X, from.Y) };
+        var layer = new List<Point> { from };
+        for (var steps = 0; layer.Count > 0; steps++)
+        {
+            if (layer.Any(p => p.IsEqual(to)))
+                return steps;
+            layer = layer
+                .SelectMany(p => Point.OrtoDirections.Select(p.CloneAdd))
+                .Where(p => IsOpen(p) && filled.Add((p.X, p.Y)))
+                .ToList();
+        }
+        return null;
+    }
+
+    private bool IsOpen(Point p) =>
+        p.Y >= 0 && p.Y < Size && p.X >= 0 && p.X < Size && Walls[p.Y][(int)p.X] == '.';
 }

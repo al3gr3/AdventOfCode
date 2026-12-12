@@ -32,6 +32,16 @@ public class Point
 
     public const int Up = 1, Right = 2, Down = 4, Left = 8;
 
+    public static Dictionary<char, int> Glyphs => new Dictionary<char, int>
+    {
+        { '┐', Left + Down },
+        { '┘', Up + Left },
+        { '└', Up + Right },
+        { '┌', Right + Down },
+        { '│', Up + Down },
+        { '─', Left + Right },
+    };
+
     public static Point[] OrtoDirections => new[]
     {
         new Point { Y = -1, X = 0,  Code = Up },
