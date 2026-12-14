@@ -33,6 +33,7 @@ public class Segment
 
     public bool IsHorizontal => this.A.Y == this.B.Y;
     public bool IsVertical => this.A.X == this.B.X;
+    public bool IsDiagonal => !IsHorizontal && !IsVertical;
 
     public long Left => Math.Min(A.X, B.X);
     public long Right => Math.Max(A.X, B.X);

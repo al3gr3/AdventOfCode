@@ -57,7 +57,7 @@ foreach (var o in overlaps)
         for (var x = o.Left; x <= o.Right; x++)
             points.Add((x, o.A.Y));
     }
-    else
+    else if (o.IsVertical)
     {
         for (var y = o.Bottom; y <= o.Top; y++)
             points.Add((o.A.X, y));
@@ -65,3 +65,31 @@ foreach (var o in overlaps)
 }
 
 Console.WriteLine(points.Count());
+
+var allPoints = new List<Point>();
+foreach (var o in segments)
+{
+    if (o.IsHorizontal)
+    {
+        for (var x = o.Left; x <= o.Right; x++)
+            allPoints.Add(new Point(x, o.A.Y));
+    }
+    else if (o.IsVertical)
+    {
+        for (var y = o.Bottom; y <= o.Top; y++)
+            allPoints.Add(new Point(o.A.X, y));
+    }
+    else if (o.IsDiagonal)
+    {
+        // "/": x and y grow together
+        if ((o.A.X < o.B.X) == (o.A.Y < o.B.Y))
+            for (var d = 0; d <= o.Right - o.Left; d++)
+                allPoints.Add(new Point(o.Left + d, o.Bottom + d));
+        // "\": x grows while y shrinks
+        else
+            for (var d = 0; d <= o.Right - o.Left; d++)
+                allPoints.Add(new Point(o.Left + d, o.Top - d));
+    }
+}
+
+Console.WriteLine(allPoints.GroupBy(x => x.ToString()).Where(grp => grp.Count() > 1).Count());
