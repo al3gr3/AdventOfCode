@@ -49,18 +49,19 @@ for (var i = 0; i < s.Length; i++)
             }
         }
 
-// compact overlaps: replace any two overlapping collinear segments with their union until none are left
-for (var merged = true; merged;)
+var points = new HashSet<(long, long)>();
+foreach (var o in overlaps)
 {
-    merged = false;
-    for (var i = 0; i < overlaps.Count && !merged; i++)
-        for (var j = i + 1; j < overlaps.Count && !merged; j++)
-            if (overlaps[i].Union(overlaps[j]) is { } union)
-            {
-                overlaps[i] = union;
-                overlaps.RemoveAt(j);
-                merged = true;
-            }
+    if (o.IsHorizontal)
+    {
+        for (var x = o.Left; x <= o.Right; x++)
+            points.Add((x, o.A.Y));
+    }
+    else
+    {
+        for (var y = o.Bottom; y <= o.Top; y++)
+            points.Add((o.A.X, y));
+    }
 }
 
-Console.WriteLine(overlaps.Sum(x => x.Length));
+Console.WriteLine(points.Count());
