@@ -16,10 +16,10 @@ foreach (var line in lines)
             return (int.Parse(parts[0]), $"{parts[1]} {parts[2]}");
         }).ToList();
 }
-First();
+Console.WriteLine(First("shiny gold"));
 Console.WriteLine(Second("shiny gold"));
 
-void First()
+int First(string s)
 {
     // inner color -> colors of the bags that directly contain it
     var containedIn = dict
@@ -28,14 +28,13 @@ void First()
 
     var queue = new Queue<string>();
     var visited = new HashSet<string>();
-    queue.Enqueue("shiny gold");
-    visited.Add("shiny gold");
+    queue.Enqueue(s);
     while (queue.Count > 0)
         foreach (var outer in containedIn[queue.Dequeue()])
             if (visited.Add(outer))
                 queue.Enqueue(outer);
 
-    Console.WriteLine(visited.Count - 1);
+    return visited.Count;
 }
 
 int Second(string parent) =>
