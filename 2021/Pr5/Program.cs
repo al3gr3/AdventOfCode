@@ -49,4 +49,18 @@ for (var i = 0; i < s.Length; i++)
             }
         }
 
+// compact overlaps: replace any two overlapping collinear segments with their union until none are left
+for (var merged = true; merged;)
+{
+    merged = false;
+    for (var i = 0; i < overlaps.Count && !merged; i++)
+        for (var j = i + 1; j < overlaps.Count && !merged; j++)
+            if (overlaps[i].Union(overlaps[j]) is { } union)
+            {
+                overlaps[i] = union;
+                overlaps.RemoveAt(j);
+                merged = true;
+            }
+}
+
 Console.WriteLine(overlaps.Sum(x => x.Length));

@@ -42,7 +42,19 @@ public class Segment
     public long Length => IsHorizontal
         ? Right - Left + 1
         : Top - Bottom + 1;
+    
+    // union of two collinear segments that share at least one cell, otherwise null
+    public Segment Union(Segment b)
+    {
+        var a = this;
+        if (a.IsHorizontal && b.IsHorizontal && a.A.Y == b.A.Y && Math.Max(a.Left, b.Left) <= Math.Min(a.Right, b.Right))
+            return new Segment(new Point(Math.Min(a.Left, b.Left), a.A.Y), new Point(Math.Max(a.Right, b.Right), a.A.Y));
 
+        if (a.IsVertical && b.IsVertical && a.A.X == b.A.X && Math.Max(a.Bottom, b.Bottom) <= Math.Min(a.Top, b.Top))
+            return new Segment(new Point(a.A.X, Math.Min(a.Bottom, b.Bottom)), new Point(a.A.X, Math.Max(a.Top, b.Top)));
+
+        return null;
+    }
 }
 
 public class Point
