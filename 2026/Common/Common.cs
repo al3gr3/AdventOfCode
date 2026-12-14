@@ -20,6 +20,31 @@ public static class DictionaryExtensions
         => dict.TryGetValue(key, out var value) ? value : defaultValue;
 }
 
+public class Segment
+{
+    public Point A;
+    public Point B;
+
+    public Segment(Point point1, Point point2)
+    {
+        this.A = point1;
+        this.B = point2;
+    }
+
+    public bool IsHorizontal => this.A.Y == this.B.Y;
+    public bool IsVertical => this.A.X == this.B.X;
+
+    public long Left => Math.Min(A.X, B.X);
+    public long Right => Math.Max(A.X, B.X);
+    public long Bottom => Math.Min(A.Y, B.Y);
+    public long Top => Math.Max(A.Y, B.Y);
+
+    public long Length => IsHorizontal
+        ? Right - Left + 1
+        : Top - Bottom + 1;
+
+}
+
 public class Point
 {
     public long X;
