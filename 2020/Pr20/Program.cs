@@ -1,4 +1,6 @@
-﻿var text = File.ReadAllText("TextFile1.txt").Replace("\r\n", "\n");
+﻿using System.Drawing;
+
+var text = File.ReadAllText("TextFile1.txt").Replace("\r\n", "\n");
 
 // tiles are separated by a blank line: "Tile 2311:" followed by the grid rows
 var tiles = text
@@ -29,6 +31,21 @@ foreach (var tile in tiles)
         borders.Add(tile.Key);
 }
 Console.WriteLine(corners.Product());
+
+var grid = Enumerable.Range(0, 12).Select(x => new (long ID, string Rotations)[12]).ToArray();
+
+var start = corners.First();
+grid[0][0] = (start, "");
+var rightBorder = Sides(tiles[start])[1];
+
+for (var x = 1; x < 12; x++)
+{
+    var next = tilesBySide[rightBorder].First(id => id != grid[0][x - 1].ID);
+
+    // todo: rotate and flip until Sides(tiles[next])[3] == rightBorder
+    // encode as R and F into string and save grid[0][x] = (next, encodedRotationsAndFlips)
+    // save rightBorder for next iteration
+}
 
 string[] Sides(string[] tile) =>
 [
