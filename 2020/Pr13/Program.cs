@@ -20,10 +20,8 @@ using var opt = ctx.MkOptimize();
 var z3t = ctx.MkIntConst("t");
 foreach (var bus in buses)
     opt.Add(ctx.MkEq(
-        ctx.MkRem(
-            (IntExpr)ctx.MkAdd(z3t, ctx.MkInt(bus.i)), 
-            ctx.MkInt(bus.Nr)), 
-        ctx.MkInt(0)));
+        ctx.MkRem(z3t, ctx.MkInt(bus.Nr)), 
+        ctx.MkInt((bus.Nr - bus.i) % bus.Nr)));
 
 opt.Add(ctx.MkGe(z3t, ctx.MkInt(0)));
 
