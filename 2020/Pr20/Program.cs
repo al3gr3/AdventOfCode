@@ -13,18 +13,22 @@ Console.WriteLine(tiles.Count());
 var corners = new List<long>();
 var borders = new List<long>();
 
-var allSides = tiles.SelectMany(kvp => Sides(kvp.Value)).SelectMany(x => new[] { x, x.Reverse().JoinToString() }).CountBy(x => x).ToDictionary();
+// every side and its reverse -> ids of the tiles that have it: an edge shared by two tiles appears under both ids,
+// a border of the whole picture under one
+var tilesBySide = tiles
+    .SelectMany(kvp => Sides(kvp.Value)
+        .SelectMany(side => new[] { side, side.Reverse().JoinToString() })
+        .Select(side => (Side: side, Id: kvp.Key)))
+    .ToLookup(x => x.Side, x => x.Id);
 foreach (var tile in tiles)
 {
-    var count = Sides(tile.Value).Count(x => allSides[x] > 1);
+    var count = Sides(tile.Value).Count(side => tilesBySide[side].Any(id => id != tile.Key));
     if (count == 2)
         corners.Add(tile.Key);
     if (count == 3)
         borders.Add(tile.Key);
 }
 Console.WriteLine(corners.Product());
-
-// todo: all sides and reversed sides are unique. Create dictionary side -> tile id
 
 string[] Sides(string[] tile) =>
 [
