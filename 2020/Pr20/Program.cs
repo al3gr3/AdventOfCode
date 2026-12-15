@@ -74,17 +74,18 @@ bool IsShared(string side, long id) => tilesBySide[side].Any(other => other != i
     return (sides, moves);
 }
 
-for (var x = 1; x < 12; x++)
-{
-    var next = tilesBySide[rightBorder].First(id => id != grid[0][x - 1].ID);
-
-    // the left side continues the previous tile, the top side is the outer border of the picture
-    var (sides, moves) = Orient(next, s => s[3] == rightBorder && !IsShared(s[0], next));
-    grid[0][x] = (next, moves);
-    rightBorder = sides[1];
-}
 for (var x = 0; x < 12; x++)
 {
+    if (x > 0)
+    {
+        var next = tilesBySide[rightBorder].First(id => id != grid[0][x - 1].ID);
+
+        // the left side continues the previous tile, the top side is the outer border of the picture
+        var (sides, moves) = Orient(next, s => s[3] == rightBorder && !IsShared(s[0], next));
+        grid[0][x] = (next, moves);
+        rightBorder = sides[1];
+    }
+
     var topBorder = RotateSides(grid[0][x])[2];
     for (var y = 1; y < 12; y++)
     {
