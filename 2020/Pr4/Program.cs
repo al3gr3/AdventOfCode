@@ -1,8 +1,4 @@
-﻿using System.Diagnostics.Metrics;
-using System.Drawing;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-
-var text = File.ReadAllText("TextFile1.txt").Replace("\r\n", "\n");
+﻿var text = File.ReadAllText("TextFile1.txt").Replace("\r\n", "\n");
 
 // passports are separated by a blank line; fields are "key:value" separated by a space or a newline
 var passports = text

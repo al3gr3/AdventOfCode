@@ -93,6 +93,18 @@ public class Point
         new Point { Y = 0, X = -1,  Code = Left },
     };
 
+    public static Point[] AllDirections => new[]
+{
+        new Point { Y = 1, X = 0 },
+        new Point { Y = 1, X = 1 },
+        new Point { Y = 0, X = 1 },
+        new Point { Y = -1, X = 1 },
+        new Point { Y = -1, X = 0 },
+        new Point { Y = -1, X = -1 },
+        new Point { Y = 0, X = -1 },
+        new Point { Y = 1, X = -1 },
+    };
+
     public Point CloneAdd(Point p) => new(p.X + this.X, p.Y + this.Y);
 
     public bool IsNextTo(Point point) =>
