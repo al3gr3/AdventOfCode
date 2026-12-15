@@ -64,15 +64,10 @@ long Second()
 Point RotateWaypoint(Point waypoint, int v)
 {
     var amount = (v + 4 * 10) % 4;
-    if (amount == 0)
-        return waypoint.Clone();
-    if (amount == 1)
-        return new Point(-waypoint.Y, waypoint.X);
-    if (amount == 2)
-        return new Point(-waypoint.X, -waypoint.Y);
-    if (amount == 3)
-        return new Point(waypoint.Y, -waypoint.X);
-    throw new Exception();
+    var res = waypoint.Clone();
+    for (var i = 0; i < amount; i++)
+        res = new Point(-res.Y, res.X);
+    return res;
 }
 
 int Rotate(int dir, int amount)
