@@ -1,47 +1,44 @@
-﻿var wave = File.ReadAllLines("TextFile1.txt").ToList();
+﻿var input = File.ReadAllLines("TextFile1.txt");
+(int dx, int dy)[] directions = Point.AllDirections.Select(p => ((int)p.X, (int)p.Y)).ToArray();
 
-Console.WriteLine(Solve(CountSimple, 4));
-Console.WriteLine(Solve(CountSecond, 5));
+Console.WriteLine(Solve(CountAdjacent, 4));
+Console.WriteLine(Solve(CountVisible, 5));
 
-bool IsInBounds(Point p) => 0 <= p.X && p.X < wave[0].Length && 0 <= p.Y && p.Y < wave.Count;
-
-int Solve(Func<List<string>, int, int, int> count, int compare)
+int Solve(Func<string[], int, int, int> countOccupied, int tooCrowded)
 {
-    var lines = wave.ToList();
-    var isChanged = true;
-    while (isChanged)
+    var grid = input;
+    while (true)
     {
-        var next = new List<string>();
-        isChanged = false;
-        for (int y = 0; y < lines.Count; y++)
-        {
-            var row = lines[y].Select((before, x) =>
+        var next = grid
+            .Select((line, y) => line.Select((seat, x) =>
             {
-                if (before == 'L')
-                {
-                    if (count(lines, x, y) == 0)
-                        return '#';
-                }
-                else if (before == '#')
-                    if (count(lines, x, y) >= compare)
-                        return 'L';
-                return before;
-            }).JoinToString();
+                if (seat == 'L' && countOccupied(grid, x, y) == 0)
+                    return '#';
+                if (seat == '#' && countOccupied(grid, x, y) >= tooCrowded)
+                    return 'L';
+                return seat;
+            }).JoinToString())
+            .ToArray();
 
-            isChanged |= lines[y] != row;
-            next.Add(row);
-        }
-        lines = next;
+        if (next.SequenceEqual(grid))
+            return grid.SelectMany(line => line).Count(seat => seat == '#');
+        grid = next;
     }
-
-    return lines.SelectMany(x => x).Count(c => c == '#');
 }
 
-int CountSimple(List<string> lines, int x, int y) => Point.AllDirections
-    .Select(p => p.CloneAdd(new Point(x, y)))
-    .Count(p => IsInBounds(p) && lines[(int)p.Y][(int)p.X] == '#');
+bool IsInBounds(string[] grid, int x, int y) => 0 <= y && y < grid.Length && 0 <= x && x < grid[y].Length;
 
-int CountSecond(List<string> lines, int x, int y) => Point.AllDirections
-    .Select(dir => Enumerable.Range(1, 100).Select(k => new Point(x, y).CloneAdd(new Point(dir.X * k, dir.Y * k)))
-    .TakeWhile(p => IsInBounds(p)).FirstOrDefault(p => "#L".Contains(lines[(int)p.Y][(int)p.X])))
-    .Count(p => p != null && lines[(int)p.Y][(int)p.X] == '#');
+int CountAdjacent(string[] grid, int x, int y) => directions
+    .Count(d => IsInBounds(grid, x + d.dx, y + d.dy) && grid[y + d.dy][x + d.dx] == '#');
+
+int CountVisible(string[] grid, int x, int y) => directions
+    .Count(d => FirstSeat(grid, x, y, d) == '#');
+
+// first seat ('L' or '#') in the direction, or '.' when the ray leaves the grid without hitting one
+char FirstSeat(string[] grid, int x, int y, (int dx, int dy) d)
+{
+    for (x += d.dx, y += d.dy; IsInBounds(grid, x, y); x += d.dx, y += d.dy)
+        if (grid[y][x] != '.')
+            return grid[y][x];
+    return '.';
+}
