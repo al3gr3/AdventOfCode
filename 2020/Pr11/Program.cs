@@ -1,39 +1,47 @@
-﻿var lines = File.ReadAllLines("TextFile1.txt").ToList();
+﻿var wave = File.ReadAllLines("TextFile1.txt").ToList();
 
-var isChanged = true;
-while (isChanged)
+Console.WriteLine(Second(CountSimple, 4));
+Console.WriteLine(Second(CountSecond, 5));
+
+bool IsInBounds(Point p) => 0 <= p.X && p.X < wave[0].Length && 0 <= p.Y && p.Y < wave.Count;
+
+int Second(Func<List<string>, int, int, int> count, int compare)
 {
-    var next = new List<string>();
-    isChanged = false;
-    for (int y = 0; y < lines.Count; y++)
+    var lines = wave.ToList();
+    var isChanged = true;
+    while (isChanged)
     {
-        var row = new string(lines[y].Select((before, x) =>
+        var next = new List<string>();
+        isChanged = false;
+        for (int y = 0; y < lines.Count; y++)
         {
-            if (before == 'L')
+            var row = lines[y].Select((before, x) =>
             {
-                var count = Point.AllDirections
-                    .Select(p => p.CloneAdd(new Point(x, y)))
-                    .Count(p => IsInBounds(p) && lines[(int)p.Y][(int)p.X] == '#');
-                if (count == 0)
-                    return '#';
-            }
-            else if (before == '#')
-            {
-                var count = Point.AllDirections
-                    .Select(p => p.CloneAdd(new Point(x, y)))
-                    .Count(p => IsInBounds(p) && lines[(int)p.Y][(int)p.X] == '#');
-                if (count >= 4)
-                    return 'L';
-            }
-            return before;
-        }).ToArray());
+                if (before == 'L')
+                {
+                    if (count(lines, x, y) == 0)
+                        return '#';
+                }
+                else if (before == '#')
+                    if (count(lines, x, y) >= compare)
+                        return 'L';
+                return before;
+            }).JoinToString();
 
-        isChanged |= lines[y] != row;
-        next.Add(row);
+            isChanged |= lines[y] != row;
+            next.Add(row);
+        }
+        lines = next;
     }
-    lines = next;
+
+    return lines.SelectMany(x => x).Count(c => c == '#');
 }
 
-Console.WriteLine(lines.SelectMany(x => x).Count(c => c == '#'));
+int CountSimple(List<string> lines, int x, int y) => Point.AllDirections
+    .Select(p => p.CloneAdd(new Point(x, y)))
+    .Count(p => IsInBounds(p) && lines[(int)p.Y][(int)p.X] == '#');
 
-bool IsInBounds(Point p) => 0 <= p.X && p.X < lines[0].Length && 0 <= p.Y && p.Y < lines.Count;
+int CountSecond(List<string> lines, int x, int y) => Point.AllDirections
+    .Select(dir => Enumerable.Range(1, 100).Select(k => new Point(x, y).CloneAdd(new Point(dir.X * k, dir.Y * k)))
+    .FirstOrDefault(p => IsInBounds(p) && "#L".Contains(lines[(int)p.Y][(int)p.X])))
+    .Count(p => p != null && lines[(int)p.Y][(int)p.X] == '#');

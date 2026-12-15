@@ -9,6 +9,7 @@ public static class EnumerableExtensions
         ? source.Aggregate((s, n) => s + sep + n)
         : "";
 
+    public static string JoinToString(this IEnumerable<char> source) => new string(source.ToArray());
 }
 
 public static class DictionaryExtensions
