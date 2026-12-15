@@ -103,7 +103,19 @@ var image = grid
     })
     .ToArray();
 
+Console.WriteLine(string.Join(Environment.NewLine, image));
 
+var monsterLines = new[]
+{
+    ".#...#.###...#.##.O#",
+    "O.##.OO#.#.OO.##.OOO",
+    "#O.#O#.O##O..O.#O##.",
+};
+var monster = new List<(int, int)>();
+for (var y = 0; y < monsterLines.Length; y++)
+    for (var x = 0; x < monsterLines[0].Length; x++)
+        if (monsterLines[y][x] == 'O')
+            monster.Add((x, y));
 
 string[] RotateSides((long ID, string Rotations) value)
 {
