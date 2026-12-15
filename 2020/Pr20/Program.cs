@@ -13,8 +13,6 @@ var tiles = text
 Console.WriteLine(tiles.Count());
 
 var corners = new List<long>();
-var borders = new List<long>();
-
 // every side and its reverse -> ids of the tiles that have it: an edge shared by two tiles appears under both ids,
 // a border of the whole picture under one
 var tilesBySide = tiles
@@ -27,8 +25,6 @@ foreach (var tile in tiles)
     var count = Sides(tile.Value).Count(side => tilesBySide[side].Any(id => id != tile.Key));
     if (count == 2)
         corners.Add(tile.Key);
-    if (count == 3)
-        borders.Add(tile.Key);
 }
 Console.WriteLine(corners.Product());
 
@@ -98,6 +94,17 @@ for (var x = 0; x < 12; x++)
     }
 }
 
+// put every tile in its place (rotate/flip the real pixels), cut off its borders (10x10 -> 8x8) and glue the tiles together
+var image = grid
+    .SelectMany(row =>
+    {
+        var trimmed = row.Select(placed => Trim(OrientedTile(placed))).ToArray();
+        return Enumerable.Range(0, trimmed[0].Length).Select(i => string.Concat(trimmed.Select(tile => tile[i])));
+    })
+    .ToArray();
+
+
+
 string[] RotateSides((long ID, string Rotations) value)
 {
     var sides = Sides(tiles[value.ID]);
@@ -109,6 +116,26 @@ string[] RotateSides((long ID, string Rotations) value)
 
     return sides;
 }
+
+string[] OrientedTile((long ID, string Rotations) placed)
+{
+    var tile = tiles[placed.ID];
+    foreach (var c in placed.Rotations)
+        tile = c == 'F' ? FlipMatrix(tile) : RotateMatrix(tile);
+
+    return tile;
+}
+
+// the same quarter turn clockwise as Rotate does for the sides
+string[] RotateMatrix(string[] matrix) =>
+    Enumerable.Range(0, matrix.Length)
+        .Select(row => Enumerable.Range(0, matrix.Length).Select(col => matrix[matrix.Length - 1 - col][row]).JoinToString())
+        .ToArray();
+
+// the same top <-> bottom mirror as Flip does for the sides
+string[] FlipMatrix(string[] matrix) => matrix.Reverse().ToArray();
+
+string[] Trim(string[] matrix) => matrix[1..^1].Select(row => row[1..^1]).ToArray();
 
 string[] Sides(string[] tile) =>
 [
