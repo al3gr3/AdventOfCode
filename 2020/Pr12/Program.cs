@@ -12,20 +12,9 @@ long First()
     foreach (var line in lines)
     {
         var d = int.Parse(line.Substring(1));
+        pos = Move(line[0], pos, d);
         switch (line[0])
         {
-            case 'N':
-                pos = pos.CloneAdd(dirs[Point.Up].CloneMultyply(d));
-                break;
-            case 'S':
-                pos = pos.CloneAdd(dirs[Point.Down].CloneMultyply(d));
-                break;
-            case 'E':
-                pos = pos.CloneAdd(dirs[Point.Right].CloneMultyply(d));
-                break;
-            case 'W':
-                pos = pos.CloneAdd(dirs[Point.Left].CloneMultyply(d));
-                break;
             case 'F':
                 pos = pos.CloneAdd(dirs[dir].CloneMultyply(d));
                 break;
@@ -40,6 +29,22 @@ long First()
     return pos.Manhattan(new Point());
 }
 
+Point Move(char c, Point p, int d)
+{
+    switch (c)
+    {
+        case 'N':
+            return p.CloneAdd(dirs[Point.Up].CloneMultyply(d));
+        case 'S':
+            return p.CloneAdd(dirs[Point.Down].CloneMultyply(d));
+        case 'E':
+            return p.CloneAdd(dirs[Point.Right].CloneMultyply(d));
+        case 'W':
+            return p.CloneAdd(dirs[Point.Left].CloneMultyply(d));
+
+    }
+    return p;
+}
 long Second()
 {
     var waypoint = new Point(10, -1); // 10 units east and 1 unit north
@@ -47,20 +52,9 @@ long Second()
     foreach (var line in lines)
     {
         var d = int.Parse(line.Substring(1));
+        waypoint = Move(line[0], waypoint, d);
         switch (line[0])
         {
-            case 'N':
-                waypoint = waypoint.CloneAdd(dirs[Point.Up].CloneMultyply(d));
-                break;
-            case 'S':
-                waypoint = waypoint.CloneAdd(dirs[Point.Down].CloneMultyply(d));
-                break;
-            case 'E':
-                waypoint = waypoint.CloneAdd(dirs[Point.Right].CloneMultyply(d));
-                break;
-            case 'W':
-                waypoint = waypoint.CloneAdd(dirs[Point.Left].CloneMultyply(d));
-                break;
             case 'F':
                 ship = ship.CloneAdd(waypoint.CloneMultyply(d));
                 break;
