@@ -1,6 +1,4 @@
-﻿using System.Drawing;
-
-var text = File.ReadAllText("TextFile1.txt").Replace("\r\n", "\n");
+﻿var text = File.ReadAllText("TextFile1.txt").Replace("\r\n", "\n");
 
 // tiles are separated by a blank line: "Tile 2311:" followed by the grid rows
 var tiles = text
@@ -9,8 +7,6 @@ var tiles = text
     .ToDictionary(
         block => long.Parse(block[0]["Tile ".Length..^1]),
         block => block[1..]);
-
-Console.WriteLine(tiles.Count());
 
 var corners = new List<long>();
 // every side and its reverse -> ids of the tiles that have it: an edge shared by two tiles appears under both ids,
@@ -102,8 +98,6 @@ var image = grid
         return Enumerable.Range(0, trimmed[0].Length).Select(i => string.Concat(trimmed.Select(tile => tile[i])));
     })
     .ToArray();
-
-Console.WriteLine(string.Join(Environment.NewLine, image));
 
 var monsterLines = new[]
 {
