@@ -11,12 +11,15 @@ var tiles = text
 Console.WriteLine(tiles.Count());
 
 var corners = new List<long>();
+var borders = new List<long>();
 foreach (var tile in tiles)
 {
     var allSides = tiles.Where(kvp => kvp.Key != tile.Key).SelectMany(kvp => Sides(kvp.Value)).SelectMany(x => new[] { x, x.Reverse().JoinToString() }).ToHashSet();
     var count = Sides(tile.Value).Count(x => allSides.Contains(x));
     if (count == 2)
         corners.Add(tile.Key);
+    if (count == 3)
+        borders.Add(tile.Key);
 }
 Console.WriteLine(corners.Product());
 
