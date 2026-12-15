@@ -1,7 +1,14 @@
 ﻿var lines = File.ReadAllLines("TextFile1.txt");
 
 var dirs = Point.OrtoDirections.ToDictionary(x => x.Code);
-
+var dict = new Dictionary<char, int>
+{
+    { 'N', Point.Up },
+    { 'S', Point.Down },
+    { 'E', Point.Right },
+    { 'W', Point.Left },
+};
+Point Move(char c, Point p, int d) => dict.ContainsKey(c) ? p.CloneAdd(dirs[dict[c]].CloneMultyply(d)) : p;
 Console.WriteLine(First());
 Console.WriteLine(Second());
 
@@ -29,22 +36,6 @@ long First()
     return pos.Manhattan(new Point());
 }
 
-Point Move(char c, Point p, int d)
-{
-    switch (c)
-    {
-        case 'N':
-            return p.CloneAdd(dirs[Point.Up].CloneMultyply(d));
-        case 'S':
-            return p.CloneAdd(dirs[Point.Down].CloneMultyply(d));
-        case 'E':
-            return p.CloneAdd(dirs[Point.Right].CloneMultyply(d));
-        case 'W':
-            return p.CloneAdd(dirs[Point.Left].CloneMultyply(d));
-
-    }
-    return p;
-}
 long Second()
 {
     var waypoint = new Point(10, -1); // 10 units east and 1 unit north
