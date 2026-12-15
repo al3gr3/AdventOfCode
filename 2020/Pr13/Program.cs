@@ -14,21 +14,43 @@ for (var i = time; ; i++)
     }
 }
 
-using var ctx = new Context();
-using var opt = ctx.MkOptimize();
+Z3();
+void Z3()
+{
+    using var ctx = new Context();
+    using var opt = ctx.MkOptimize();
+    var z3t = ctx.MkIntConst("t");
+    foreach (var bus in buses)
+        opt.Add(ctx.MkEq(
+            ctx.MkAdd(z3t, ctx.MkInt(bus.i)),
+            ctx.MkMul(ctx.MkInt(bus.Nr), ctx.MkIntConst($"bus{bus.Nr}"))));
 
-var z3t = ctx.MkIntConst("t");
-foreach (var bus in buses)
-    opt.Add(ctx.MkEq(
-        ctx.MkRem(z3t, ctx.MkInt(bus.Nr)), 
-        ctx.MkInt((bus.Nr - bus.i % bus.Nr) % bus.Nr)));
+    opt.Add(ctx.MkGe(z3t, ctx.MkInt(0)));
 
-opt.Add(ctx.MkGe(z3t, ctx.MkInt(0)));
+    var presses = buses
+        .Select(i => ctx.MkIntConst($"bus{i.Nr}"))
+        .ToArray();
+    opt.MkMinimize(ctx.MkAdd(presses));
+    if (opt.Check() != Status.SATISFIABLE)
+        throw new Exception("The constraints contradict each other");
 
-opt.MkMinimize(z3t);
-if (opt.Check() != Status.SATISFIABLE)
-    throw new Exception("The constraints contradict each other");
+    var model = opt.Model;
+    var t = model.Evaluate(z3t, true);
+    Console.WriteLine($"{t}");
+}
 
-var model = opt.Model;
-var t = model.Evaluate(z3t, true);
-Console.WriteLine($"{t}");
+void Second()
+{
+    var max = buses.MaxBy(b => b.Nr);
+    var tMax = 0;
+    while (true)
+    {
+        tMax += max.Nr;
+        var t = tMax - max.i;
+        if (buses.All(b => (t + b.i) % b.Nr == 0))
+        {
+            Console.WriteLine(t);
+            break;
+        }
+    }
+}
