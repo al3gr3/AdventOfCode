@@ -1,20 +1,34 @@
 ﻿using Microsoft.Z3;
 
 var lines = File.ReadAllLines("TextFile1.txt");
-var time = int.Parse(lines[0]);
 var buses = lines[1].Split(',').Select((x, i) => (x, i)).Where(x => x.x != "x").Select(x => (Nr: int.Parse(x.x), x.i)).ToList();
 
-for (var i = time; ; i++)
+First();
+CRT();
+
+//Chinese Remainder Theorem (For Coprime Moduli)
+void CRT()
 {
-    var bus = buses.FirstOrDefault(b => i % b.Nr == 0);
-    if (bus.Nr != 0)
+    var M = buses.Select(x => (long)x.Nr).Product();
+
+    var result = buses.Sum(bus =>
     {
-        Console.WriteLine(bus.Nr * (i - time));
-        break;
-    }
+        var a_i = (bus.Nr - bus.i % bus.Nr) % bus.Nr;
+        var M_i = M / bus.Nr;
+        var y_i = ModularInverse(M_i, bus.Nr);
+        return a_i * M_i * y_i;
+    }) % M;
+    Console.WriteLine(result);
 }
 
-Z3();
+long ModularInverse(long M_i, long m_i)
+{
+    for (var y_i = 0; ; y_i++)
+        if ((M_i * y_i) % m_i == 1)
+            return y_i;
+    throw new InvalidOperationException();
+}
+
 void Z3()
 {
     using var ctx = new Context();
@@ -50,6 +64,20 @@ void Second()
         if (buses.All(b => (t + b.i) % b.Nr == 0))
         {
             Console.WriteLine(t);
+            break;
+        }
+    }
+}
+
+void First()
+{
+    var time = int.Parse(lines[0]);
+    for (var i = time; ; i++)
+    {
+        var bus = buses.FirstOrDefault(b => i % b.Nr == 0);
+        if (bus.Nr != 0)
+        {
+            Console.WriteLine(bus.Nr * (i - time));
             break;
         }
     }
