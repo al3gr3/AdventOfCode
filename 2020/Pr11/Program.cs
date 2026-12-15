@@ -43,5 +43,5 @@ int CountSimple(List<string> lines, int x, int y) => Point.AllDirections
 
 int CountSecond(List<string> lines, int x, int y) => Point.AllDirections
     .Select(dir => Enumerable.Range(1, 100).Select(k => new Point(x, y).CloneAdd(new Point(dir.X * k, dir.Y * k)))
-    .FirstOrDefault(p => IsInBounds(p) && "#L".Contains(lines[(int)p.Y][(int)p.X])))
+    .TakeWhile(p => IsInBounds(p)).FirstOrDefault(p => "#L".Contains(lines[(int)p.Y][(int)p.X])))
     .Count(p => p != null && lines[(int)p.Y][(int)p.X] == '#');
