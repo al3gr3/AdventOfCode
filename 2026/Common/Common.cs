@@ -113,6 +113,7 @@ public class Point
         this.Y == point.Y && Math.Abs(this.X - point.X) == 1;
 
     public Point Clone() => CloneAdd(new Point());
+    public Point CloneMultyply(int k) => new(k * this.X, k * this.Y);
 
     public override string ToString() => $"{X},{Y}";
 
