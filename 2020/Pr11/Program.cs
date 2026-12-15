@@ -1,11 +1,11 @@
 ﻿var wave = File.ReadAllLines("TextFile1.txt").ToList();
 
-Console.WriteLine(Second(CountSimple, 4));
-Console.WriteLine(Second(CountSecond, 5));
+Console.WriteLine(Solve(CountSimple, 4));
+Console.WriteLine(Solve(CountSecond, 5));
 
 bool IsInBounds(Point p) => 0 <= p.X && p.X < wave[0].Length && 0 <= p.Y && p.Y < wave.Count;
 
-int Second(Func<List<string>, int, int, int> count, int compare)
+int Solve(Func<List<string>, int, int, int> count, int compare)
 {
     var lines = wave.ToList();
     var isChanged = true;
