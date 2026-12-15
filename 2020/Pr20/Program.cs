@@ -124,10 +124,21 @@ for (var step = 0; !HasMonster(image); step++)
     image = step % 4 == 3 ? FlipMatrix(image) : RotateMatrix(image);
 }
 
+bool MonsterAt(string[] picture, int top, int left) => monster.All(p => picture[top + p.y][left + p.x] == '#');
+
 bool HasMonster(string[] picture) => Enumerable.Range(0, picture.Length - monsterLines.Length + 1)
     .Any(top => Enumerable.Range(0, picture[0].Length - monsterLines[0].Length + 1)
-        .Any(left => monster.All(p => picture[top + p.y][left + p.x] == '#')));
+        .Any(left => MonsterAt(picture, top, left)));
 
+// water roughness: the '#' that are not part of any monster (monsters may overlap, so collect their cells in a set)
+var monsterCells = new HashSet<(int x, int y)>();
+for (var top = 0; top <= image.Length - monsterLines.Length; top++)
+    for (var left = 0; left <= image[0].Length - monsterLines[0].Length; left++)
+        if (MonsterAt(image, top, left))
+            foreach (var p in monster)
+                monsterCells.Add((left + p.x, top + p.y));
+
+Console.WriteLine(image.Sum(row => row.Count(c => c == '#')) - monsterCells.Count);
 
 string[] RotateSides((long ID, string Rotations) value)
 {
