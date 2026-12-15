@@ -111,11 +111,23 @@ var monsterLines = new[]
     "O.##.OO#.#.OO.##.OOO",
     "#O.#O#.O##O..O.#O##.",
 };
-var monster = new List<(int, int)>();
+var monster = new List<(int x, int y)>();
 for (var y = 0; y < monsterLines.Length; y++)
     for (var x = 0; x < monsterLines[0].Length; x++)
         if (monsterLines[y][x] == 'O')
             monster.Add((x, y));
+// the image has to be turned until the monster shows up: 3 rotations, a flip, 3 more rotations visit all 8 orientations
+for (var step = 0; !HasMonster(image); step++)
+{
+    if (step == 7)
+        throw new Exception("There is no monster in any orientation of the image");
+    image = step % 4 == 3 ? FlipMatrix(image) : RotateMatrix(image);
+}
+
+bool HasMonster(string[] picture) => Enumerable.Range(0, picture.Length - monsterLines.Length + 1)
+    .Any(top => Enumerable.Range(0, picture[0].Length - monsterLines[0].Length + 1)
+        .Any(left => monster.All(p => picture[top + p.y][left + p.x] == '#')));
+
 
 string[] RotateSides((long ID, string Rotations) value)
 {
