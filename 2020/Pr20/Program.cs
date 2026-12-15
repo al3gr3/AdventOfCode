@@ -35,16 +35,46 @@ Console.WriteLine(corners.Product());
 var grid = Enumerable.Range(0, 12).Select(x => new (long ID, string Rotations)[12]).ToArray();
 
 var start = corners.First();
-grid[0][0] = (start, "");
-var rightBorder = Sides(tiles[start])[1];
+// a corner has two adjacent sides shared with other tiles: rotate it until they are the right and the bottom ones
+var startSides = Sides(tiles[start]);
+var startRotations = "";
+while (!IsShared(startSides[1]) || !IsShared(startSides[2]))
+{
+    startSides = Rotate(startSides);
+    startRotations += 'R';
+}
+
+grid[0][0] = (start, startRotations);
+var rightBorder = startSides[1];
+
+bool IsShared(string side) => tilesBySide[side].Any(id => id != start);
 
 for (var x = 1; x < 12; x++)
 {
     var next = tilesBySide[rightBorder].First(id => id != grid[0][x - 1].ID);
 
-    // todo: rotate and flip until Sides(tiles[next])[3] == rightBorder
-    // encode as R and F into string and save grid[0][x] = (next, encodedRotationsAndFlips)
-    // save rightBorder for next iteration
+    // rotate and flip until the left side of the next tile equals the right side of the previous one;
+    // R and F are written to a string, in the order they are applied: 3 rotations, a flip, 3 more rotations visit all 8 orientations
+    var sides = Sides(tiles[next]);
+    var encoded = "";
+    for (var step = 0; sides[3] != rightBorder; step++)
+    {
+        if (step == 7)
+            throw new Exception($"Tile {next} does not fit next to the right border {rightBorder}");
+        if (step % 4 == 3)
+        {
+            sides = Flip(sides);
+            encoded += 'F';
+        }
+        else
+        {
+            sides = Rotate(sides);
+            encoded += 'R';
+        }
+    }
+
+    grid[0][x] = (next, encoded);
+    rightBorder = sides[1];
 }
 
 string[] Sides(string[] tile) =>
