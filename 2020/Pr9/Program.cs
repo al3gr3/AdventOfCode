@@ -2,10 +2,21 @@
 var result = First();
 Console.WriteLine(result);
 var index = lines.IndexOf(result);
-for (int i = 0; i < index; i++)
-    for (int j = 2; i + j < index; j++)
-        if (lines.Skip(i).Take(j).Sum() == result)
-            Console.WriteLine(lines.Skip(i).Take(j).Min() + lines.Skip(i).Take(j).Max());
+// sliding window over lines[left..right]; all values are positive, so the sum only shrinks by moving left
+long sum = 0;
+for (int left = 0, right = 0; right < index; right++)
+{
+    sum += lines[right];
+    while (sum > result)
+        sum -= lines[left++];
+
+    if (sum == result && right > left)
+    {
+        var range = lines[left..(right + 1)];
+        Console.WriteLine(range.Min() + range.Max());
+        break;
+    }
+}
 const int SIZE = 25;
 long First()
 {
