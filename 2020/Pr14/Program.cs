@@ -16,12 +16,9 @@ foreach (var line in lines)
 var dict = new Dictionary<long, long>();
 
 foreach (var block in blocks)
-{
     foreach (var write in block.Writes)
-    {
         dict[write.Address] = Mask(block.Mask, write.Value);
-    }
-}
+
 Console.WriteLine(dict.Sum(kvp => kvp.Value));
 
 long Mask(string mask, long value)
@@ -30,7 +27,6 @@ long Mask(string mask, long value)
     long power2 = 1;
     foreach (var c in mask.Reverse())
     {
-       
         result += power2 * (c == '1' ? 1 : (c == '0' ? 0 : value % 2));
         power2 *= 2;
         value /= 2;
