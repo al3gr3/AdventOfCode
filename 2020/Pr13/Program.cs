@@ -21,7 +21,7 @@ var z3t = ctx.MkIntConst("t");
 foreach (var bus in buses)
     opt.Add(ctx.MkEq(
         ctx.MkRem(z3t, ctx.MkInt(bus.Nr)), 
-        ctx.MkInt((bus.Nr - bus.i) % bus.Nr)));
+        ctx.MkInt((bus.Nr - bus.i % bus.Nr) % bus.Nr)));
 
 opt.Add(ctx.MkGe(z3t, ctx.MkInt(0)));
 
