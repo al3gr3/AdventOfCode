@@ -76,6 +76,26 @@ for (var x = 1; x < 12; x++)
     grid[0][x] = (next, encoded);
     rightBorder = sides[1];
 }
+for (var x = 0; x < 12; x++)
+{
+    var topBorder = RotateSides(grid[0][x])[2];
+    for (var y = 1; y< 12; y++)
+    {
+        // todo: do the same as for the first row, now filling every column
+    }
+}
+
+string[] RotateSides((long ID, string Rotations) value)
+{
+    var sides = Sides(tiles[value.ID]);
+    foreach (var c in value.Rotations)
+        if (c == 'F')
+            sides = Flip(sides);
+        else if (c == 'R')
+            sides = Rotate(sides);
+
+    return sides;
+}
 
 string[] Sides(string[] tile) =>
 [
