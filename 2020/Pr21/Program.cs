@@ -19,16 +19,17 @@ while (isChanged)
         if (possibleIngredients.Count == 1)
         {
             isChanged = true;
-            var ingre = possibleIngredients[0];
-            allergens[allergen] = ingre;
-            ingredients[ingre] = allergen;
+            var ingredient = possibleIngredients[0];
+            allergens[allergen] = ingredient;
+            ingredients[ingredient] = allergen;
             foreach (var food in foods)
             {
                 food.Allergens.Remove(allergen);
-                food.Ingredients.Remove(ingre);
+                food.Ingredients.Remove(ingredient);
             }
         }
     }
 }
 
 Console.WriteLine(ingredients.Where(x => x.Value == "unknownAllergen").Sum(x => ingredientsCounts[x.Key]));
+Console.WriteLine(ingredients.Where(x => x.Value != "unknownAllergen").OrderBy(x => x.Value).Select(x => x.Key).JoinWithSeparator(","));
