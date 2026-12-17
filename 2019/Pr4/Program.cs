@@ -21,11 +21,9 @@ bool IsOk1(int n) => IsOk(n) &&
     // digits never decrease, so equal digits are adjacent: some digit must occur exactly twice
     n.ToString().CountBy(c => c).Any(g => g.Value >= 2);
 
-
 bool IsOk(int n)
 {
     var numbers = n.ToString().Select(c => int.Parse("" + c)).ToArray();
-    var hasPair = false;
     for (var i = 1; i < numbers.Length; i++)
         if (numbers[i] < numbers[i - 1])
             return false;
