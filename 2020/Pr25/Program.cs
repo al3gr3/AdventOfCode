@@ -1,9 +1,7 @@
-﻿var numbers = File.ReadAllLines("TextFile1.txt").Select(int.Parse).ToArray();
-var cardCycles = FindCycles(numbers[0]);
-var res = 1L;
-for (var i = 0; i < cardCycles; i++)
-    res = res * numbers[1] % 20201227;
-Console.WriteLine(res);
+﻿using System.Numerics;
+
+var numbers = File.ReadAllLines("TextFile1.txt").Select(int.Parse).ToArray();
+Console.WriteLine(BigInteger.ModPow(numbers[1], FindCycles(numbers[0]), 20201227));
 
 int FindCycles(int number)
 {
