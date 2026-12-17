@@ -1,12 +1,12 @@
 ﻿var lines = File.ReadAllLines("TextFile1.txt");
 var segmentsA = Parse(lines[0]);
-var segmentsB = Parse(lines[0]);
+var segmentsB = Parse(lines[1]);
 
 var points = new List<Point>();
 
 foreach (var a in segmentsA)
     foreach (var b in segmentsB)
-        if (a.IsHorizontal && a.IsVertical || a.IsVertical && b.IsHorizontal)
+        if (a.IsHorizontal && b.IsVertical || a.IsVertical && b.IsHorizontal)
         {
             // add a point intersection
             var h = a.IsHorizontal ? a : b;
@@ -17,7 +17,7 @@ foreach (var a in segmentsA)
                 points.Add(new Point(v.A.X, h.A.Y));
         }
 
-Console.WriteLine(points.Min(x => x.Manhattan(new Point())));
+Console.WriteLine(points.Where(p => p.X != 0 || p.Y != 0).Min(x => x.Manhattan(new Point())));
 
 List<Segment> Parse(string line)
 {
@@ -37,7 +37,7 @@ List<Segment> Parse(string line)
         var dir = Point.OrtoDirections.First(x => x.Code == dict[move[0]]);
         var endpoint = current.CloneAdd(dir.CloneMultyply(d));
         result.Add(new Segment(current, endpoint));
-        current = endpoint;
+        current = endpoint.Clone();
     }
     return result;
 }
