@@ -2,10 +2,14 @@
 var segmentsA = Parse(lines[0]);
 var segmentsB = Parse(lines[1]);
 
-var points = new List<Point>();
+var points = new List<(Point, long)>();
 
+var lengthA = 0L;
 foreach (var a in segmentsA)
+{
+    var lengthB = 0L;
     foreach (var b in segmentsB)
+    {
         if (a.IsHorizontal && b.IsVertical || a.IsVertical && b.IsHorizontal)
         {
             // add a point intersection
@@ -14,10 +18,20 @@ foreach (var a in segmentsA)
 
             if (h.Left <= v.A.X && v.A.X <= h.Right &&
                 v.Bottom <= h.A.Y && h.A.Y <= v.Top)
-                points.Add(new Point(v.A.X, h.A.Y));
+            {
+                var p = new Point(v.A.X, h.A.Y);
+                var da = new Segment(a.A, p);
+                var db = new Segment(b.A, p);
+                points.Add((p, lengthA + lengthB + da.Length - 1 + db.Length - 1));
+            }
         }
+        lengthB += b.Length - 1;
+    }
+    lengthA += a.Length - 1;
+}
 
-Console.WriteLine(points.Where(p => p.X != 0 || p.Y != 0).Min(x => x.Manhattan(new Point())));
+Console.WriteLine(points.Where(p => p.Item1.X != 0 || p.Item1.Y != 0).Min(x => x.Item1.Manhattan(new Point())));
+Console.WriteLine(points.Where(p => p.Item1.X != 0 || p.Item1.Y != 0).Min(x => x.Item2));
 
 List<Segment> Parse(string line)
 {
